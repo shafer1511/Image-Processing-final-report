@@ -1,0 +1,895 @@
+{
+  "generated_at": "2026-12-20T16:38:06.962241+00:00",
+  "device": {
+    "device": "cpu",
+    "name": "CPU (Fallback)",
+    "vram_mb": 0,
+    "torch_version": "2.7.1+cpu"
+  },
+  "config": {
+    "input_dir": "data/real_photos",
+    "output_dir": "examples_output/real_photos",
+    "baseline": "nlm",
+    "baseline_strength": 10.0,
+    "synthetic_sigma": 0.0,
+    "blur_strength": 16.0,
+    "detector": "sift",
+    "allow_reference_fallback": false
+  },
+  "counts": {
+    "total_scenes": 5,
+    "archived_scenes": 5,
+    "rejected_scenes": 0,
+    "skipped_entries": 0
+  },
+  "skipped": [],
+  "scenes": [
+    {
+      "scene_id": "desk_3view",
+      "title": "Bàn học",
+      "source": "manifest",
+      "num_views": 3,
+      "has_clean_gt": false,
+      "output_dir": "examples_output/real_photos/desk_3view",
+      "step1_alignment": {
+        "status": "accepted",
+        "reason": "Căn chỉnh và ghép thành công 3 ảnh quanh ảnh tham chiếu #2 (140 cặp inlier, tỷ lệ giữ lại 48.1%, vùng chồng lấp tối thiểu 50.3%).",
+        "reference_index": 1,
+        "used_reference_fallback": false,
+        "stats": {
+          "keypoints_per_image": [
+            1127,
+            1622,
+            1714
+          ],
+          "raw_matches": 2841,
+          "filtered_matches": 291,
+          "inliers": 140,
+          "inlier_ratio": 0.4811,
+          "overlap_ratio": 0.5026,
+          "detector": "SIFT",
+          "pairs": [
+            {
+              "pair": "1->2",
+              "raw": 1127,
+              "filtered": 128,
+              "inliers": 54,
+              "inlier_ratio": 0.422,
+              "overlap": 0.503
+            },
+            {
+              "pair": "3->2",
+              "raw": 1714,
+              "filtered": 163,
+              "inliers": 86,
+              "inlier_ratio": 0.528,
+              "overlap": 0.516
+            }
+          ]
+        },
+        "runtime_ms": 1171.65
+      },
+      "step2_restoration": {
+        "primary_baseline": "nlm",
+        "baseline_strength": 10.0,
+        "synthetic_sigma": 0.0,
+        "restored_source": "deep",
+        "image_size": [
+          2031,
+          935
+        ],
+        "roi": [
+          826,
+          165,
+          160,
+          160
+        ],
+        "metrics": null,
+        "improvements": null,
+        "gt_alignment_note": "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết.",
+        "runtime_ms": 23387.18
+      },
+      "step3_depth": {
+        "source": "deep",
+        "model_id": "depth-anything/Depth-Anything-V2-Small-hf",
+        "params": {
+          "blur_strength": 16.0,
+          "focus_threshold": 0.5,
+          "feather_width": 0.18,
+          "invert_focus": false,
+          "bg_desaturate": 0.15
+        },
+        "focus_fraction": 0.5370942898443115,
+        "depth_estimate_ms": 11606.51,
+        "depth_effect_ms": 365.98,
+        "total_ms": 11972.49
+      },
+      "archived_item_id": "real_desk_3view",
+      "archive_add_ms": 3677.57
+    },
+    {
+      "scene_id": "subject_depth_1view",
+      "title": "Phòng họp",
+      "source": "manifest",
+      "num_views": 1,
+      "has_clean_gt": false,
+      "output_dir": "examples_output/real_photos/subject_depth_1view",
+      "step1_alignment": {
+        "status": "single_passthrough",
+        "reason": "Chế độ ảnh đơn: bỏ qua bước ghép ảnh và chuyển thẳng sang Bước 2 (Phục hồi ảnh).",
+        "reference_index": 0,
+        "used_reference_fallback": false,
+        "stats": {
+          "keypoints_per_image": [],
+          "raw_matches": 0,
+          "filtered_matches": 0,
+          "inliers": 0,
+          "inlier_ratio": 1.0,
+          "overlap_ratio": 1.0,
+          "detector": "sift"
+        },
+        "runtime_ms": 2.72
+      },
+      "step2_restoration": {
+        "primary_baseline": "nlm",
+        "baseline_strength": 10.0,
+        "synthetic_sigma": 0.0,
+        "restored_source": "deep",
+        "image_size": [
+          960,
+          1280
+        ],
+        "roi": [
+          115,
+          418,
+          160,
+          160
+        ],
+        "metrics": null,
+        "improvements": null,
+        "gt_alignment_note": "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết.",
+        "runtime_ms": 15192.75
+      },
+      "step3_depth": {
+        "source": "deep",
+        "model_id": "depth-anything/Depth-Anything-V2-Small-hf",
+        "params": {
+          "blur_strength": 16.0,
+          "focus_threshold": 0.5,
+          "feather_width": 0.18,
+          "invert_focus": false,
+          "bg_desaturate": 0.15
+        },
+        "focus_fraction": 0.05573486328125,
+        "depth_estimate_ms": 958.15,
+        "depth_effect_ms": 269.35,
+        "total_ms": 1227.5
+      },
+      "archived_item_id": "real_subject_depth_1view",
+      "archive_add_ms": 846.97
+    },
+    {
+      "scene_id": "window_1view",
+      "title": "Khung cửa sổ",
+      "source": "manifest",
+      "num_views": 1,
+      "has_clean_gt": false,
+      "output_dir": "examples_output/real_photos/window_1view",
+      "step1_alignment": {
+        "status": "single_passthrough",
+        "reason": "Chế độ ảnh đơn: bỏ qua bước ghép ảnh và chuyển thẳng sang Bước 2 (Phục hồi ảnh).",
+        "reference_index": 0,
+        "used_reference_fallback": false,
+        "stats": {
+          "keypoints_per_image": [],
+          "raw_matches": 0,
+          "filtered_matches": 0,
+          "inliers": 0,
+          "inlier_ratio": 1.0,
+          "overlap_ratio": 1.0,
+          "detector": "sift"
+        },
+        "runtime_ms": 1.94
+      },
+      "step2_restoration": {
+        "primary_baseline": "nlm",
+        "baseline_strength": 10.0,
+        "synthetic_sigma": 0.0,
+        "restored_source": "deep",
+        "image_size": [
+          960,
+          1280
+        ],
+        "roi": [
+          486,
+          948,
+          160,
+          160
+        ],
+        "metrics": null,
+        "improvements": null,
+        "gt_alignment_note": "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết.",
+        "runtime_ms": 14863.67
+      },
+      "step3_depth": {
+        "source": "deep",
+        "model_id": "depth-anything/Depth-Anything-V2-Small-hf",
+        "params": {
+          "blur_strength": 16.0,
+          "focus_threshold": 0.5,
+          "feather_width": 0.18,
+          "invert_focus": false,
+          "bg_desaturate": 0.15
+        },
+        "focus_fraction": 0.3628955078125,
+        "depth_estimate_ms": 1005.92,
+        "depth_effect_ms": 289.64,
+        "total_ms": 1295.56
+      },
+      "archived_item_id": "real_window_1view",
+      "archive_add_ms": 1038.4
+    },
+    {
+      "scene_id": "outdoor_1view",
+      "title": "Cầu qua sông",
+      "source": "manifest",
+      "num_views": 1,
+      "has_clean_gt": false,
+      "output_dir": "examples_output/real_photos/outdoor_1view",
+      "step1_alignment": {
+        "status": "single_passthrough",
+        "reason": "Chế độ ảnh đơn: bỏ qua bước ghép ảnh và chuyển thẳng sang Bước 2 (Phục hồi ảnh).",
+        "reference_index": 0,
+        "used_reference_fallback": false,
+        "stats": {
+          "keypoints_per_image": [],
+          "raw_matches": 0,
+          "filtered_matches": 0,
+          "inliers": 0,
+          "inlier_ratio": 1.0,
+          "overlap_ratio": 1.0,
+          "detector": "sift"
+        },
+        "runtime_ms": 2.95
+      },
+      "step2_restoration": {
+        "primary_baseline": "nlm",
+        "baseline_strength": 10.0,
+        "synthetic_sigma": 0.0,
+        "restored_source": "deep",
+        "image_size": [
+          1280,
+          960
+        ],
+        "roi": [
+          789,
+          645,
+          160,
+          160
+        ],
+        "metrics": null,
+        "improvements": null,
+        "gt_alignment_note": "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết.",
+        "runtime_ms": 14194.8
+      },
+      "step3_depth": {
+        "source": "deep",
+        "model_id": "depth-anything/Depth-Anything-V2-Small-hf",
+        "params": {
+          "blur_strength": 16.0,
+          "focus_threshold": 0.5,
+          "feather_width": 0.18,
+          "invert_focus": false,
+          "bg_desaturate": 0.15
+        },
+        "focus_fraction": 0.15867268880208332,
+        "depth_estimate_ms": 944.96,
+        "depth_effect_ms": 240.84,
+        "total_ms": 1185.8
+      },
+      "archived_item_id": "real_outdoor_1view",
+      "archive_add_ms": 797.13
+    },
+    {
+      "scene_id": "lowlight_1view",
+      "title": "Đèn đỏ",
+      "source": "manifest",
+      "num_views": 1,
+      "has_clean_gt": false,
+      "output_dir": "examples_output/real_photos/lowlight_1view",
+      "step1_alignment": {
+        "status": "single_passthrough",
+        "reason": "Chế độ ảnh đơn: bỏ qua bước ghép ảnh và chuyển thẳng sang Bước 2 (Phục hồi ảnh).",
+        "reference_index": 0,
+        "used_reference_fallback": false,
+        "stats": {
+          "keypoints_per_image": [],
+          "raw_matches": 0,
+          "filtered_matches": 0,
+          "inliers": 0,
+          "inlier_ratio": 1.0,
+          "overlap_ratio": 1.0,
+          "detector": "sift"
+        },
+        "runtime_ms": 2.22
+      },
+      "step2_restoration": {
+        "primary_baseline": "nlm",
+        "baseline_strength": 10.0,
+        "synthetic_sigma": 0.0,
+        "restored_source": "deep",
+        "image_size": [
+          960,
+          1280
+        ],
+        "roi": [
+          274,
+          736,
+          160,
+          160
+        ],
+        "metrics": null,
+        "improvements": null,
+        "gt_alignment_note": "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết.",
+        "runtime_ms": 14029.64
+      },
+      "step3_depth": {
+        "source": "deep",
+        "model_id": "depth-anything/Depth-Anything-V2-Small-hf",
+        "params": {
+          "blur_strength": 16.0,
+          "focus_threshold": 0.5,
+          "feather_width": 0.18,
+          "invert_focus": false,
+          "bg_desaturate": 0.15
+        },
+        "focus_fraction": 0.17415283203125,
+        "depth_estimate_ms": 987.36,
+        "depth_effect_ms": 247.86,
+        "total_ms": 1235.22
+      },
+      "archived_item_id": "real_lowlight_1view",
+      "archive_add_ms": 787.44
+    }
+  ],
+  "step4_archive": {
+    "archive_dir": "examples_output/real_photos/archive",
+    "collection_zip": "examples_output/real_photos/collection.zip",
+    "model_id": "google/siglip-base-patch16-256-multilingual",
+    "item_count": 5,
+    "queries_run": 10,
+    "queries_top1_hits": 10,
+    "queries": [
+      {
+        "query": "máy tính xách tay và các chai nước trên bàn gỗ",
+        "expected_scene_id": "desk_3view",
+        "expected_item_id": "real_desk_3view",
+        "top1_item_id": "real_desk_3view",
+        "top1_scene_id": "desk_3view",
+        "top1_cosine": 0.1061,
+        "top1_match_score": 52.0,
+        "hit_top1": true,
+        "query_ms": 127.81,
+        "hits": [
+          {
+            "rank": 1,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": 0.1061,
+            "match_score": 52.0
+          },
+          {
+            "rank": 2,
+            "item_id": "real_window_1view",
+            "scene_id": "window_1view",
+            "title": "Khung cửa sổ",
+            "cosine_similarity": -0.0469,
+            "match_score": 1.0
+          },
+          {
+            "rank": 3,
+            "item_id": "real_subject_depth_1view",
+            "scene_id": "subject_depth_1view",
+            "title": "Phòng họp",
+            "cosine_similarity": -0.0646,
+            "match_score": 0.0
+          },
+          {
+            "rank": 4,
+            "item_id": "real_outdoor_1view",
+            "scene_id": "outdoor_1view",
+            "title": "Cầu qua sông",
+            "cosine_similarity": -0.0829,
+            "match_score": 0.0
+          },
+          {
+            "rank": 5,
+            "item_id": "real_lowlight_1view",
+            "scene_id": "lowlight_1view",
+            "title": "Đèn đỏ",
+            "cosine_similarity": -0.0938,
+            "match_score": 0.0
+          }
+        ]
+      },
+      {
+        "query": "a laptop and water bottles on a wooden table",
+        "expected_scene_id": "desk_3view",
+        "expected_item_id": "real_desk_3view",
+        "top1_item_id": "real_desk_3view",
+        "top1_scene_id": "desk_3view",
+        "top1_cosine": 0.1015,
+        "top1_match_score": 50.5,
+        "hit_top1": true,
+        "query_ms": 83.14,
+        "hits": [
+          {
+            "rank": 1,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": 0.1015,
+            "match_score": 50.5
+          },
+          {
+            "rank": 2,
+            "item_id": "real_subject_depth_1view",
+            "scene_id": "subject_depth_1view",
+            "title": "Phòng họp",
+            "cosine_similarity": -0.0288,
+            "match_score": 7.1
+          },
+          {
+            "rank": 3,
+            "item_id": "real_window_1view",
+            "scene_id": "window_1view",
+            "title": "Khung cửa sổ",
+            "cosine_similarity": -0.029,
+            "match_score": 7.0
+          },
+          {
+            "rank": 4,
+            "item_id": "real_lowlight_1view",
+            "scene_id": "lowlight_1view",
+            "title": "Đèn đỏ",
+            "cosine_similarity": -0.0852,
+            "match_score": 0.0
+          },
+          {
+            "rank": 5,
+            "item_id": "real_outdoor_1view",
+            "scene_id": "outdoor_1view",
+            "title": "Cầu qua sông",
+            "cosine_similarity": -0.0918,
+            "match_score": 0.0
+          }
+        ]
+      },
+      {
+        "query": "phòng họp có bàn dài và nhiều ghế đen",
+        "expected_scene_id": "subject_depth_1view",
+        "expected_item_id": "real_subject_depth_1view",
+        "top1_item_id": "real_subject_depth_1view",
+        "top1_scene_id": "subject_depth_1view",
+        "top1_cosine": 0.0856,
+        "top1_match_score": 45.2,
+        "hit_top1": true,
+        "query_ms": 75.91,
+        "hits": [
+          {
+            "rank": 1,
+            "item_id": "real_subject_depth_1view",
+            "scene_id": "subject_depth_1view",
+            "title": "Phòng họp",
+            "cosine_similarity": 0.0856,
+            "match_score": 45.2
+          },
+          {
+            "rank": 2,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": 0.018,
+            "match_score": 22.7
+          },
+          {
+            "rank": 3,
+            "item_id": "real_window_1view",
+            "scene_id": "window_1view",
+            "title": "Khung cửa sổ",
+            "cosine_similarity": -0.0138,
+            "match_score": 12.1
+          },
+          {
+            "rank": 4,
+            "item_id": "real_outdoor_1view",
+            "scene_id": "outdoor_1view",
+            "title": "Cầu qua sông",
+            "cosine_similarity": -0.038,
+            "match_score": 4.0
+          },
+          {
+            "rank": 5,
+            "item_id": "real_lowlight_1view",
+            "scene_id": "lowlight_1view",
+            "title": "Đèn đỏ",
+            "cosine_similarity": -0.0952,
+            "match_score": 0.0
+          }
+        ]
+      },
+      {
+        "query": "a meeting room with a long table and black chairs",
+        "expected_scene_id": "subject_depth_1view",
+        "expected_item_id": "real_subject_depth_1view",
+        "top1_item_id": "real_subject_depth_1view",
+        "top1_scene_id": "subject_depth_1view",
+        "top1_cosine": 0.0895,
+        "top1_match_score": 46.5,
+        "hit_top1": true,
+        "query_ms": 78.69,
+        "hits": [
+          {
+            "rank": 1,
+            "item_id": "real_subject_depth_1view",
+            "scene_id": "subject_depth_1view",
+            "title": "Phòng họp",
+            "cosine_similarity": 0.0895,
+            "match_score": 46.5
+          },
+          {
+            "rank": 2,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": -0.006,
+            "match_score": 14.7
+          },
+          {
+            "rank": 3,
+            "item_id": "real_window_1view",
+            "scene_id": "window_1view",
+            "title": "Khung cửa sổ",
+            "cosine_similarity": -0.0389,
+            "match_score": 3.7
+          },
+          {
+            "rank": 4,
+            "item_id": "real_outdoor_1view",
+            "scene_id": "outdoor_1view",
+            "title": "Cầu qua sông",
+            "cosine_similarity": -0.0587,
+            "match_score": 0.0
+          },
+          {
+            "rank": 5,
+            "item_id": "real_lowlight_1view",
+            "scene_id": "lowlight_1view",
+            "title": "Đèn đỏ",
+            "cosine_similarity": -0.1161,
+            "match_score": 0.0
+          }
+        ]
+      },
+      {
+        "query": "nhìn qua cửa sổ thấy các tòa nhà lúc hoàng hôn",
+        "expected_scene_id": "window_1view",
+        "expected_item_id": "real_window_1view",
+        "top1_item_id": "real_window_1view",
+        "top1_scene_id": "window_1view",
+        "top1_cosine": 0.1481,
+        "top1_match_score": 66.0,
+        "hit_top1": true,
+        "query_ms": 81.3,
+        "hits": [
+          {
+            "rank": 1,
+            "item_id": "real_window_1view",
+            "scene_id": "window_1view",
+            "title": "Khung cửa sổ",
+            "cosine_similarity": 0.1481,
+            "match_score": 66.0
+          },
+          {
+            "rank": 2,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": 0.0522,
+            "match_score": 34.1
+          },
+          {
+            "rank": 3,
+            "item_id": "real_outdoor_1view",
+            "scene_id": "outdoor_1view",
+            "title": "Cầu qua sông",
+            "cosine_similarity": 0.035,
+            "match_score": 28.3
+          },
+          {
+            "rank": 4,
+            "item_id": "real_lowlight_1view",
+            "scene_id": "lowlight_1view",
+            "title": "Đèn đỏ",
+            "cosine_similarity": 0.0246,
+            "match_score": 24.9
+          },
+          {
+            "rank": 5,
+            "item_id": "real_subject_depth_1view",
+            "scene_id": "subject_depth_1view",
+            "title": "Phòng họp",
+            "cosine_similarity": -0.0043,
+            "match_score": 15.2
+          }
+        ]
+      },
+      {
+        "query": "buildings at sunset seen through a window",
+        "expected_scene_id": "window_1view",
+        "expected_item_id": "real_window_1view",
+        "top1_item_id": "real_window_1view",
+        "top1_scene_id": "window_1view",
+        "top1_cosine": 0.1337,
+        "top1_match_score": 61.2,
+        "hit_top1": true,
+        "query_ms": 74.52,
+        "hits": [
+          {
+            "rank": 1,
+            "item_id": "real_window_1view",
+            "scene_id": "window_1view",
+            "title": "Khung cửa sổ",
+            "cosine_similarity": 0.1337,
+            "match_score": 61.2
+          },
+          {
+            "rank": 2,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": 0.0204,
+            "match_score": 23.5
+          },
+          {
+            "rank": 3,
+            "item_id": "real_lowlight_1view",
+            "scene_id": "lowlight_1view",
+            "title": "Đèn đỏ",
+            "cosine_similarity": 0.0134,
+            "match_score": 21.1
+          },
+          {
+            "rank": 4,
+            "item_id": "real_outdoor_1view",
+            "scene_id": "outdoor_1view",
+            "title": "Cầu qua sông",
+            "cosine_similarity": -0.0061,
+            "match_score": 14.6
+          },
+          {
+            "rank": 5,
+            "item_id": "real_subject_depth_1view",
+            "scene_id": "subject_depth_1view",
+            "title": "Phòng họp",
+            "cosine_similarity": -0.0314,
+            "match_score": 6.2
+          }
+        ]
+      },
+      {
+        "query": "cây cầu sáng đèn phản chiếu trên sông vào ban đêm",
+        "expected_scene_id": "outdoor_1view",
+        "expected_item_id": "real_outdoor_1view",
+        "top1_item_id": "real_outdoor_1view",
+        "top1_scene_id": "outdoor_1view",
+        "top1_cosine": 0.1189,
+        "top1_match_score": 56.3,
+        "hit_top1": true,
+        "query_ms": 74.76,
+        "hits": [
+          {
+            "rank": 1,
+            "item_id": "real_outdoor_1view",
+            "scene_id": "outdoor_1view",
+            "title": "Cầu qua sông",
+            "cosine_similarity": 0.1189,
+            "match_score": 56.3
+          },
+          {
+            "rank": 2,
+            "item_id": "real_lowlight_1view",
+            "scene_id": "lowlight_1view",
+            "title": "Đèn đỏ",
+            "cosine_similarity": 0.0341,
+            "match_score": 28.0
+          },
+          {
+            "rank": 3,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": -0.0328,
+            "match_score": 5.7
+          },
+          {
+            "rank": 4,
+            "item_id": "real_window_1view",
+            "scene_id": "window_1view",
+            "title": "Khung cửa sổ",
+            "cosine_similarity": -0.0333,
+            "match_score": 5.6
+          },
+          {
+            "rank": 5,
+            "item_id": "real_subject_depth_1view",
+            "scene_id": "subject_depth_1view",
+            "title": "Phòng họp",
+            "cosine_similarity": -0.0576,
+            "match_score": 0.0
+          }
+        ]
+      },
+      {
+        "query": "a brightly lit bridge reflected in the river at night",
+        "expected_scene_id": "outdoor_1view",
+        "expected_item_id": "real_outdoor_1view",
+        "top1_item_id": "real_outdoor_1view",
+        "top1_scene_id": "outdoor_1view",
+        "top1_cosine": 0.1269,
+        "top1_match_score": 59.0,
+        "hit_top1": true,
+        "query_ms": 76.95,
+        "hits": [
+          {
+            "rank": 1,
+            "item_id": "real_outdoor_1view",
+            "scene_id": "outdoor_1view",
+            "title": "Cầu qua sông",
+            "cosine_similarity": 0.1269,
+            "match_score": 59.0
+          },
+          {
+            "rank": 2,
+            "item_id": "real_lowlight_1view",
+            "scene_id": "lowlight_1view",
+            "title": "Đèn đỏ",
+            "cosine_similarity": 0.0178,
+            "match_score": 22.6
+          },
+          {
+            "rank": 3,
+            "item_id": "real_window_1view",
+            "scene_id": "window_1view",
+            "title": "Khung cửa sổ",
+            "cosine_similarity": -0.0525,
+            "match_score": 0.0
+          },
+          {
+            "rank": 4,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": -0.0607,
+            "match_score": 0.0
+          },
+          {
+            "rank": 5,
+            "item_id": "real_subject_depth_1view",
+            "scene_id": "subject_depth_1view",
+            "title": "Phòng họp",
+            "cosine_similarity": -0.0704,
+            "match_score": 0.0
+          }
+        ]
+      },
+      {
+        "query": "đèn giao thông màu đỏ trên đường ướt ban đêm",
+        "expected_scene_id": "lowlight_1view",
+        "expected_item_id": "real_lowlight_1view",
+        "top1_item_id": "real_lowlight_1view",
+        "top1_scene_id": "lowlight_1view",
+        "top1_cosine": 0.1269,
+        "top1_match_score": 59.0,
+        "hit_top1": true,
+        "query_ms": 80.92,
+        "hits": [
+          {
+            "rank": 1,
+            "item_id": "real_lowlight_1view",
+            "scene_id": "lowlight_1view",
+            "title": "Đèn đỏ",
+            "cosine_similarity": 0.1269,
+            "match_score": 59.0
+          },
+          {
+            "rank": 2,
+            "item_id": "real_outdoor_1view",
+            "scene_id": "outdoor_1view",
+            "title": "Cầu qua sông",
+            "cosine_similarity": 0.0284,
+            "match_score": 26.1
+          },
+          {
+            "rank": 3,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": -0.0116,
+            "match_score": 12.8
+          },
+          {
+            "rank": 4,
+            "item_id": "real_window_1view",
+            "scene_id": "window_1view",
+            "title": "Khung cửa sổ",
+            "cosine_similarity": -0.0354,
+            "match_score": 4.9
+          },
+          {
+            "rank": 5,
+            "item_id": "real_subject_depth_1view",
+            "scene_id": "subject_depth_1view",
+            "title": "Phòng họp",
+            "cosine_similarity": -0.0572,
+            "match_score": 0.0
+          }
+        ]
+      },
+      {
+        "query": "a red traffic light over a wet road at night",
+        "expected_scene_id": "lowlight_1view",
+        "expected_item_id": "real_lowlight_1view",
+        "top1_item_id": "real_lowlight_1view",
+        "top1_scene_id": "lowlight_1view",
+        "top1_cosine": 0.1115,
+        "top1_match_score": 53.8,
+        "hit_top1": true,
+        "query_ms": 77.15,
+        "hits": [
+          {
+            "rank": 1,
+            "item_id": "real_lowlight_1view",
+            "scene_id": "lowlight_1view",
+            "title": "Đèn đỏ",
+            "cosine_similarity": 0.1115,
+            "match_score": 53.8
+          },
+          {
+            "rank": 2,
+            "item_id": "real_outdoor_1view",
+            "scene_id": "outdoor_1view",
+            "title": "Cầu qua sông",
+            "cosine_similarity": 0.006,
+            "match_score": 18.7
+          },
+          {
+            "rank": 3,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": -0.0467,
+            "match_score": 1.1
+          },
+          {
+            "rank": 4,
+            "item_id": "real_window_1view",
+            "scene_id": "window_1view",
+            "title": "Khung cửa sổ",
+            "cosine_similarity": -0.0784,
+            "match_score": 0.0
+          },
+          {
+            "rank": 5,
+            "item_id": "real_subject_depth_1view",
+            "scene_id": "subject_depth_1view",
+            "title": "Phòng họp",
+            "cosine_similarity": -0.0822,
+            "match_score": 0.0
+          }
+        ]
+      }
+    ]
+  }
+}

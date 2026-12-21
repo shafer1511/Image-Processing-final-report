@@ -1,0 +1,10 @@
+{
+  "group_id": "204",
+  "contributions_confirmed": true,
+  "contribution_note": "Nhóm đã xác nhận phân công và tỷ lệ đóng góp 1/3 cho mỗi thành viên.",
+  "members": [
+    {"name": "Nguyễn Vũ Tuấn Khoa", "student_id": "23200096", "work": "Căn chỉnh và ghép ảnh, dữ liệu mẫu, kiểm thử hình học", "share": "1/3"},
+    {"name": "Lê Ngọc Long", "student_id": "23200107", "work": "Phục hồi DnCNN và baseline, hiệu ứng chiều sâu, đánh giá PSNR/SSIM", "share": "1/3"},
+    {"name": "Nguyễn Thanh Tuấn", "student_id": "23200162", "work": "Kho ngữ nghĩa, giao diện web, export/import, tích hợp và tài liệu", "share": "1/3"}
+  ]
+}

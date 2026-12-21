@@ -1,0 +1,1981 @@
+{
+  "generated_at": "2026-12-18T13:20:42.211453+00:00",
+  "device": {
+    "device": "cpu",
+    "name": "CPU (Fallback)",
+    "vram_mb": 0,
+    "torch_version": "2.7.1+cpu"
+  },
+  "model_id": "google/siglip-base-patch16-256-multilingual",
+  "gallery_size": 8,
+  "gallery": [
+    {
+      "scene_id": "astronaut_3view",
+      "item_id": "eval_astronaut_3view",
+      "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+      "group": "main_sample",
+      "source_credit": "NASA Public Domain (Eileen Collins via scikit-image.data.astronaut)",
+      "native_channels": 3,
+      "converted_from_grayscale": false,
+      "image_size": [
+        741,
+        641
+      ],
+      "noise_sigma": null,
+      "restoration_source": "deep",
+      "restoration_metrics": {
+        "degraded": {
+          "psnr": 26.07,
+          "ssim": 0.5221
+        },
+        "baseline": {
+          "psnr": 29.96,
+          "ssim": 0.7823
+        },
+        "deep": {
+          "psnr": 32.54,
+          "ssim": 0.8314
+        }
+      }
+    },
+    {
+      "scene_id": "coffee_2view",
+      "item_id": "eval_coffee_2view",
+      "title": "Bộ 2 ảnh: Tách cà phê espresso",
+      "group": "main_sample",
+      "source_credit": "Rachel Michetti, CC0 Public Domain (via scikit-image.data.coffee)",
+      "native_channels": 3,
+      "converted_from_grayscale": false,
+      "image_size": [
+        848,
+        514
+      ],
+      "noise_sigma": null,
+      "restoration_source": "deep",
+      "restoration_metrics": {
+        "degraded": {
+          "psnr": 23.36,
+          "ssim": 0.4011
+        },
+        "baseline": {
+          "psnr": 27.17,
+          "ssim": 0.7012
+        },
+        "deep": {
+          "psnr": 30.02,
+          "ssim": 0.8405
+        }
+      }
+    },
+    {
+      "scene_id": "rocket_single",
+      "item_id": "eval_rocket_single",
+      "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+      "group": "main_sample",
+      "source_credit": "SpaceX, CC0 Public Domain (via scikit-image.data.rocket)",
+      "native_channels": 3,
+      "converted_from_grayscale": false,
+      "image_size": [
+        640,
+        427
+      ],
+      "noise_sigma": null,
+      "restoration_source": "deep",
+      "restoration_metrics": {
+        "degraded": {
+          "psnr": 20.46,
+          "ssim": 0.2241
+        },
+        "baseline": {
+          "psnr": 22.35,
+          "ssim": 0.353
+        },
+        "deep": {
+          "psnr": 31.36,
+          "ssim": 0.8949
+        }
+      }
+    },
+    {
+      "scene_id": "cat_single",
+      "item_id": "eval_cat_single",
+      "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+      "group": "main_sample",
+      "source_credit": "Stefan van der Walt, CC0 Public Domain (via scikit-image.data.chelsea)",
+      "native_channels": 3,
+      "converted_from_grayscale": false,
+      "image_size": [
+        676,
+        450
+      ],
+      "noise_sigma": null,
+      "restoration_source": "deep",
+      "restoration_metrics": {
+        "degraded": {
+          "psnr": 20.59,
+          "ssim": 0.2652
+        },
+        "baseline": {
+          "psnr": 28.73,
+          "ssim": 0.7606
+        },
+        "deep": {
+          "psnr": 34.73,
+          "ssim": 0.9115
+        }
+      }
+    },
+    {
+      "scene_id": "ext_hubble_deep_field",
+      "item_id": "eval_ext_hubble_deep_field",
+      "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+      "group": "extended_offline",
+      "source_credit": "NASA/ESA Hubble Deep Field, Public Domain (via skimage.data.hubble_deep_field)",
+      "native_channels": 3,
+      "converted_from_grayscale": false,
+      "image_size": [
+        768,
+        670
+      ],
+      "noise_sigma": 18.0,
+      "restoration_source": "deep",
+      "restoration_metrics": {
+        "degraded": {
+          "psnr": 24.63,
+          "ssim": 0.4257
+        },
+        "baseline": {
+          "psnr": 24.79,
+          "ssim": 0.4306
+        },
+        "deep": {
+          "psnr": 32.78,
+          "ssim": 0.8399
+        }
+      }
+    },
+    {
+      "scene_id": "ext_retina",
+      "item_id": "eval_ext_retina",
+      "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+      "group": "extended_offline",
+      "source_credit": "STARE Retinal Fundus Dataset, CC0/Public (via skimage.data.retina)",
+      "native_channels": 3,
+      "converted_from_grayscale": false,
+      "image_size": [
+        768,
+        768
+      ],
+      "noise_sigma": 18.0,
+      "restoration_source": "deep",
+      "restoration_metrics": {
+        "degraded": {
+          "psnr": 23.64,
+          "ssim": 0.2157
+        },
+        "baseline": {
+          "psnr": 30.88,
+          "ssim": 0.7255
+        },
+        "deep": {
+          "psnr": 35.55,
+          "ssim": 0.8024
+        }
+      }
+    },
+    {
+      "scene_id": "ext_camera",
+      "item_id": "eval_ext_camera",
+      "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+      "group": "extended_offline",
+      "source_credit": "Classic Cameraman photograph, grayscale converted to 3-channel RGB (via skimage.data.camera)",
+      "native_channels": 1,
+      "converted_from_grayscale": true,
+      "image_size": [
+        512,
+        512
+      ],
+      "noise_sigma": 18.0,
+      "restoration_source": "deep",
+      "restoration_metrics": {
+        "degraded": {
+          "psnr": 23.27,
+          "ssim": 0.4004
+        },
+        "baseline": {
+          "psnr": 26.96,
+          "ssim": 0.6283
+        },
+        "deep": {
+          "psnr": 33.75,
+          "ssim": 0.9152
+        }
+      }
+    },
+    {
+      "scene_id": "ext_coins",
+      "item_id": "eval_ext_coins",
+      "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+      "group": "extended_offline",
+      "source_credit": "Ancient Greek coins photograph, grayscale converted to 3-channel RGB (via skimage.data.coins)",
+      "native_channels": 1,
+      "converted_from_grayscale": true,
+      "image_size": [
+        384,
+        303
+      ],
+      "noise_sigma": 18.0,
+      "restoration_source": "deep",
+      "restoration_metrics": {
+        "degraded": {
+          "psnr": 23.07,
+          "ssim": 0.4876
+        },
+        "baseline": {
+          "psnr": 27.48,
+          "ssim": 0.7156
+        },
+        "deep": {
+          "psnr": 32.95,
+          "ssim": 0.9018
+        }
+      }
+    }
+  ],
+  "summary_metrics": {
+    "in_domain_query_count": 12,
+    "out_of_domain_query_count": 4,
+    "top1_hits": 12,
+    "top1_accuracy": 1.0,
+    "top3_hits": 12,
+    "top3_accuracy": 1.0,
+    "group1_multilingual_top1_hits": 8,
+    "group1_multilingual_top1_accuracy": 1.0,
+    "group2_extended_top1_hits": 4,
+    "group2_extended_top1_accuracy": 1.0,
+    "mean_positive_cosine": 0.1013,
+    "mean_negative_cosine": -0.0522,
+    "mean_hardest_negative_cosine": -0.018,
+    "mean_ood_top1_cosine": -0.0588,
+    "max_ood_cosine": -0.0382,
+    "mean_ood_all_cosine": -0.0833,
+    "separation_margins": {
+      "positive_minus_mean_negative": 0.1535,
+      "positive_minus_hardest_negative": 0.1193,
+      "positive_minus_ood_top1": 0.1601,
+      "positive_minus_ood_mean": 0.1846
+    },
+    "per_language_in_domain": {
+      "vi": {
+        "count": 6,
+        "top1_hits": 6,
+        "top1_accuracy": 1.0,
+        "top3_hits": 6,
+        "top3_accuracy": 1.0,
+        "mean_positive_cosine": 0.0975
+      },
+      "en": {
+        "count": 6,
+        "top1_hits": 6,
+        "top1_accuracy": 1.0,
+        "top3_hits": 6,
+        "top3_accuracy": 1.0,
+        "mean_positive_cosine": 0.1051
+      }
+    }
+  },
+  "multilingual_equivalence": {
+    "pairs": [
+      {
+        "scene_id": "astronaut_3view",
+        "query_vi": "nữ phi hành gia mặc đồ bảo hộ màu cam",
+        "query_en": "portrait of an astronaut in an orange spacesuit",
+        "vi_top1_scene_id": "astronaut_3view",
+        "en_top1_scene_id": "astronaut_3view",
+        "same_top1": true,
+        "both_correct_top1": true,
+        "vi_target_cosine": 0.1113,
+        "en_target_cosine": 0.1071,
+        "abs_cosine_diff": 0.0042,
+        "signed_diff_vi_minus_en": 0.0042
+      },
+      {
+        "scene_id": "coffee_2view",
+        "query_vi": "tách cà phê espresso đặt trên đĩa",
+        "query_en": "a cup of coffee on a saucer",
+        "vi_top1_scene_id": "coffee_2view",
+        "en_top1_scene_id": "coffee_2view",
+        "same_top1": true,
+        "both_correct_top1": true,
+        "vi_target_cosine": 0.1128,
+        "en_target_cosine": 0.0955,
+        "abs_cosine_diff": 0.0173,
+        "signed_diff_vi_minus_en": 0.0173
+      },
+      {
+        "scene_id": "rocket_single",
+        "query_vi": "tên lửa trên bệ phóng vào ban đêm",
+        "query_en": "a rocket standing on a launchpad at night",
+        "vi_top1_scene_id": "rocket_single",
+        "en_top1_scene_id": "rocket_single",
+        "same_top1": true,
+        "both_correct_top1": true,
+        "vi_target_cosine": 0.0929,
+        "en_target_cosine": 0.143,
+        "abs_cosine_diff": 0.0501,
+        "signed_diff_vi_minus_en": -0.0501
+      },
+      {
+        "scene_id": "cat_single",
+        "query_vi": "chú mèo lông màu cam nhìn gần",
+        "query_en": "close-up portrait of an orange cat",
+        "vi_top1_scene_id": "cat_single",
+        "en_top1_scene_id": "cat_single",
+        "same_top1": true,
+        "both_correct_top1": true,
+        "vi_target_cosine": 0.075,
+        "en_target_cosine": 0.0597,
+        "abs_cosine_diff": 0.0153,
+        "signed_diff_vi_minus_en": 0.0153
+      }
+    ],
+    "pairs_matching_top1": 4,
+    "all_pairs_same_top1": true,
+    "mean_abs_cosine_diff": 0.0217
+  },
+  "index_source_ablation_4scenes": {
+    "restored": {
+      "gallery_size": 4,
+      "queries_count": 8,
+      "top1_hits": 8,
+      "top1_accuracy": 1.0,
+      "mean_positive_cosine": 0.0997,
+      "mean_hardest_negative_cosine": -0.0204,
+      "mean_margin_vs_hardest_negative": 0.1201,
+      "per_query": [
+        {
+          "query_id": "q01_astro_vi",
+          "language": "vi",
+          "expected_scene_id": "astronaut_3view",
+          "top1_scene_id": "astronaut_3view",
+          "hit_top1": true,
+          "expected_cosine": 0.1113,
+          "hardest_negative_cosine": -0.0056,
+          "margin_vs_hardest_negative": 0.1169
+        },
+        {
+          "query_id": "q02_astro_en",
+          "language": "en",
+          "expected_scene_id": "astronaut_3view",
+          "top1_scene_id": "astronaut_3view",
+          "hit_top1": true,
+          "expected_cosine": 0.1071,
+          "hardest_negative_cosine": -0.003,
+          "margin_vs_hardest_negative": 0.1101
+        },
+        {
+          "query_id": "q03_coffee_vi",
+          "language": "vi",
+          "expected_scene_id": "coffee_2view",
+          "top1_scene_id": "coffee_2view",
+          "hit_top1": true,
+          "expected_cosine": 0.1128,
+          "hardest_negative_cosine": -0.0368,
+          "margin_vs_hardest_negative": 0.1496
+        },
+        {
+          "query_id": "q04_coffee_en",
+          "language": "en",
+          "expected_scene_id": "coffee_2view",
+          "top1_scene_id": "coffee_2view",
+          "hit_top1": true,
+          "expected_cosine": 0.0955,
+          "hardest_negative_cosine": -0.0112,
+          "margin_vs_hardest_negative": 0.1067
+        },
+        {
+          "query_id": "q05_rocket_vi",
+          "language": "vi",
+          "expected_scene_id": "rocket_single",
+          "top1_scene_id": "rocket_single",
+          "hit_top1": true,
+          "expected_cosine": 0.0929,
+          "hardest_negative_cosine": -0.0035,
+          "margin_vs_hardest_negative": 0.0964
+        },
+        {
+          "query_id": "q06_rocket_en",
+          "language": "en",
+          "expected_scene_id": "rocket_single",
+          "top1_scene_id": "rocket_single",
+          "hit_top1": true,
+          "expected_cosine": 0.143,
+          "hardest_negative_cosine": -0.0051,
+          "margin_vs_hardest_negative": 0.1481
+        },
+        {
+          "query_id": "q07_cat_vi",
+          "language": "vi",
+          "expected_scene_id": "cat_single",
+          "top1_scene_id": "cat_single",
+          "hit_top1": true,
+          "expected_cosine": 0.075,
+          "hardest_negative_cosine": -0.0363,
+          "margin_vs_hardest_negative": 0.1113
+        },
+        {
+          "query_id": "q08_cat_en",
+          "language": "en",
+          "expected_scene_id": "cat_single",
+          "top1_scene_id": "cat_single",
+          "hit_top1": true,
+          "expected_cosine": 0.0597,
+          "hardest_negative_cosine": -0.062,
+          "margin_vs_hardest_negative": 0.1217
+        }
+      ]
+    },
+    "depth_effect": {
+      "gallery_size": 4,
+      "queries_count": 8,
+      "top1_hits": 8,
+      "top1_accuracy": 1.0,
+      "mean_positive_cosine": 0.1033,
+      "mean_hardest_negative_cosine": -0.0114,
+      "mean_margin_vs_hardest_negative": 0.1147,
+      "per_query": [
+        {
+          "query_id": "q01_astro_vi",
+          "language": "vi",
+          "expected_scene_id": "astronaut_3view",
+          "top1_scene_id": "astronaut_3view",
+          "hit_top1": true,
+          "expected_cosine": 0.1172,
+          "hardest_negative_cosine": -0.0251,
+          "margin_vs_hardest_negative": 0.1423
+        },
+        {
+          "query_id": "q02_astro_en",
+          "language": "en",
+          "expected_scene_id": "astronaut_3view",
+          "top1_scene_id": "astronaut_3view",
+          "hit_top1": true,
+          "expected_cosine": 0.1242,
+          "hardest_negative_cosine": -0.0218,
+          "margin_vs_hardest_negative": 0.146
+        },
+        {
+          "query_id": "q03_coffee_vi",
+          "language": "vi",
+          "expected_scene_id": "coffee_2view",
+          "top1_scene_id": "coffee_2view",
+          "hit_top1": true,
+          "expected_cosine": 0.1128,
+          "hardest_negative_cosine": -0.0343,
+          "margin_vs_hardest_negative": 0.1471
+        },
+        {
+          "query_id": "q04_coffee_en",
+          "language": "en",
+          "expected_scene_id": "coffee_2view",
+          "top1_scene_id": "coffee_2view",
+          "hit_top1": true,
+          "expected_cosine": 0.1001,
+          "hardest_negative_cosine": -0.0027,
+          "margin_vs_hardest_negative": 0.1028
+        },
+        {
+          "query_id": "q05_rocket_vi",
+          "language": "vi",
+          "expected_scene_id": "rocket_single",
+          "top1_scene_id": "rocket_single",
+          "hit_top1": true,
+          "expected_cosine": 0.0906,
+          "hardest_negative_cosine": 0.0154,
+          "margin_vs_hardest_negative": 0.0752
+        },
+        {
+          "query_id": "q06_rocket_en",
+          "language": "en",
+          "expected_scene_id": "rocket_single",
+          "top1_scene_id": "rocket_single",
+          "hit_top1": true,
+          "expected_cosine": 0.1362,
+          "hardest_negative_cosine": 0.0072,
+          "margin_vs_hardest_negative": 0.129
+        },
+        {
+          "query_id": "q07_cat_vi",
+          "language": "vi",
+          "expected_scene_id": "cat_single",
+          "top1_scene_id": "cat_single",
+          "hit_top1": true,
+          "expected_cosine": 0.0782,
+          "hardest_negative_cosine": -0.0005,
+          "margin_vs_hardest_negative": 0.0787
+        },
+        {
+          "query_id": "q08_cat_en",
+          "language": "en",
+          "expected_scene_id": "cat_single",
+          "top1_scene_id": "cat_single",
+          "hit_top1": true,
+          "expected_cosine": 0.0668,
+          "hardest_negative_cosine": -0.0297,
+          "margin_vs_hardest_negative": 0.0965
+        }
+      ]
+    },
+    "delta_depth_minus_restored": {
+      "top1_accuracy_delta": 0.0,
+      "mean_positive_cosine_delta": 0.0036,
+      "mean_margin_delta": -0.0054
+    }
+  },
+  "cold_restart_rebuild_check": {
+    "item_count": 8,
+    "imported_count": 8,
+    "rebuilt_count": 8,
+    "queries_checked": 16,
+    "rankings_identical": true,
+    "max_abs_cosine_diff": 0.0,
+    "tolerance": 0.0001,
+    "passed": true
+  },
+  "failure_cases": [],
+  "ood_false_positive_analysis": {
+    "queries": [
+      {
+        "query_id": "q13_ood_car_vi",
+        "language": "vi",
+        "query": "chiếc ô tô màu đỏ chạy trên đường phố",
+        "false_positive_top1_scene_id": "ext_hubble_deep_field",
+        "false_positive_top1_cosine": -0.0382,
+        "false_positive_top1_match_score": 3.9,
+        "mean_cosine_across_gallery": -0.0677
+      },
+      {
+        "query_id": "q14_ood_beach_vi",
+        "language": "vi",
+        "query": "bãi biển cát trắng lúc hoàng hôn",
+        "false_positive_top1_scene_id": "ext_camera",
+        "false_positive_top1_cosine": -0.0388,
+        "false_positive_top1_match_score": 3.7,
+        "mean_cosine_across_gallery": -0.063
+      },
+      {
+        "query_id": "q15_ood_car_en",
+        "language": "en",
+        "query": "a red sports car on a highway",
+        "false_positive_top1_scene_id": "rocket_single",
+        "false_positive_top1_cosine": -0.0572,
+        "false_positive_top1_match_score": 0.0,
+        "mean_cosine_across_gallery": -0.0859
+      },
+      {
+        "query_id": "q16_ood_beach_en",
+        "language": "en",
+        "query": "tropical beach sunset with palm trees",
+        "false_positive_top1_scene_id": "ext_hubble_deep_field",
+        "false_positive_top1_cosine": -0.1009,
+        "false_positive_top1_match_score": 0.0,
+        "mean_cosine_across_gallery": -0.1165
+      }
+    ],
+    "note": "Kho tìm kiếm hiện xếp hạng toàn bộ ảnh theo cosine similarity và luôn trả về Top-1 ngay cả với truy vấn ngoài miền. Cần so sánh biên độ positive_minus_ood_top1 để thiết lập ngưỡng từ chối (confidence threshold) cho phiên bản sản phẩm."
+  },
+  "queries": [
+    {
+      "query_id": "q01_astro_vi",
+      "group": "multilingual_pair",
+      "language": "vi",
+      "query": "nữ phi hành gia mặc đồ bảo hộ màu cam",
+      "expected_scene_id": "astronaut_3view",
+      "expected_item_id": "eval_astronaut_3view",
+      "top1_scene_id": "astronaut_3view",
+      "top1_item_id": "eval_astronaut_3view",
+      "top1_cosine": 0.1113,
+      "top1_match_score": 53.8,
+      "expected_rank": 1,
+      "expected_cosine": 0.1113,
+      "hardest_negative_scene_id": "rocket_single",
+      "hardest_negative_cosine": -0.0056,
+      "mean_negative_cosine": -0.0414,
+      "margin_vs_hardest_negative": 0.1169,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 49.69,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": 0.1113,
+          "match_score": 53.8
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0056,
+          "match_score": 14.8
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0182,
+          "match_score": 10.6
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.0353,
+          "match_score": 4.9
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.0549,
+          "match_score": 0.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.0566,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0571,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0619,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q02_astro_en",
+      "group": "multilingual_pair",
+      "language": "en",
+      "query": "portrait of an astronaut in an orange spacesuit",
+      "expected_scene_id": "astronaut_3view",
+      "expected_item_id": "eval_astronaut_3view",
+      "top1_scene_id": "astronaut_3view",
+      "top1_item_id": "eval_astronaut_3view",
+      "top1_cosine": 0.1071,
+      "top1_match_score": 52.4,
+      "expected_rank": 1,
+      "expected_cosine": 0.1071,
+      "hardest_negative_scene_id": "rocket_single",
+      "hardest_negative_cosine": -0.003,
+      "mean_negative_cosine": -0.0405,
+      "margin_vs_hardest_negative": 0.1101,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 50.67,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": 0.1071,
+          "match_score": 52.4
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.003,
+          "match_score": 15.7
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.0066,
+          "match_score": 14.5
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0284,
+          "match_score": 7.2
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0412,
+          "match_score": 2.9
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.0556,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0566,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.092,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q03_coffee_vi",
+      "group": "multilingual_pair",
+      "language": "vi",
+      "query": "tách cà phê espresso đặt trên đĩa",
+      "expected_scene_id": "coffee_2view",
+      "expected_item_id": "eval_coffee_2view",
+      "top1_scene_id": "coffee_2view",
+      "top1_item_id": "eval_coffee_2view",
+      "top1_cosine": 0.1128,
+      "top1_match_score": 54.3,
+      "expected_rank": 1,
+      "expected_cosine": 0.1128,
+      "hardest_negative_scene_id": "cat_single",
+      "hardest_negative_cosine": -0.0368,
+      "mean_negative_cosine": -0.052,
+      "margin_vs_hardest_negative": 0.1496,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 51.09,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": 0.1128,
+          "match_score": 54.3
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0368,
+          "match_score": 4.4
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.0405,
+          "match_score": 3.2
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.045,
+          "match_score": 1.7
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0476,
+          "match_score": 0.8
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0579,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0621,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0739,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q04_coffee_en",
+      "group": "multilingual_pair",
+      "language": "en",
+      "query": "a cup of coffee on a saucer",
+      "expected_scene_id": "coffee_2view",
+      "expected_item_id": "eval_coffee_2view",
+      "top1_scene_id": "coffee_2view",
+      "top1_item_id": "eval_coffee_2view",
+      "top1_cosine": 0.0955,
+      "top1_match_score": 48.5,
+      "expected_rank": 1,
+      "expected_cosine": 0.0955,
+      "hardest_negative_scene_id": "ext_hubble_deep_field",
+      "hardest_negative_cosine": -0.0051,
+      "mean_negative_cosine": -0.0205,
+      "margin_vs_hardest_negative": 0.1006,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 50.75,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": 0.0955,
+          "match_score": 48.5
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0051,
+          "match_score": 15.0
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0112,
+          "match_score": 12.9
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0138,
+          "match_score": 12.1
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0232,
+          "match_score": 8.9
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.0284,
+          "match_score": 7.2
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.0289,
+          "match_score": 7.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0331,
+          "match_score": 5.6
+        }
+      ]
+    },
+    {
+      "query_id": "q05_rocket_vi",
+      "group": "multilingual_pair",
+      "language": "vi",
+      "query": "tên lửa trên bệ phóng vào ban đêm",
+      "expected_scene_id": "rocket_single",
+      "expected_item_id": "eval_rocket_single",
+      "top1_scene_id": "rocket_single",
+      "top1_item_id": "eval_rocket_single",
+      "top1_cosine": 0.0929,
+      "top1_match_score": 47.6,
+      "expected_rank": 1,
+      "expected_cosine": 0.0929,
+      "hardest_negative_scene_id": "ext_camera",
+      "hardest_negative_cosine": 0.0301,
+      "mean_negative_cosine": -0.0248,
+      "margin_vs_hardest_negative": 0.0628,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 51.85,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": 0.0929,
+          "match_score": 47.6
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": 0.0301,
+          "match_score": 26.7
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": 0.0024,
+          "match_score": 17.5
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0035,
+          "match_score": 15.5
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0272,
+          "match_score": 7.6
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.049,
+          "match_score": 0.3
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.0569,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.0698,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q06_rocket_en",
+      "group": "multilingual_pair",
+      "language": "en",
+      "query": "a rocket standing on a launchpad at night",
+      "expected_scene_id": "rocket_single",
+      "expected_item_id": "eval_rocket_single",
+      "top1_scene_id": "rocket_single",
+      "top1_item_id": "eval_rocket_single",
+      "top1_cosine": 0.143,
+      "top1_match_score": 64.3,
+      "expected_rank": 1,
+      "expected_cosine": 0.143,
+      "hardest_negative_scene_id": "astronaut_3view",
+      "hardest_negative_cosine": -0.0051,
+      "mean_negative_cosine": -0.0619,
+      "margin_vs_hardest_negative": 0.1481,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 52.66,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": 0.143,
+          "match_score": 64.3
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0051,
+          "match_score": 15.0
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.0158,
+          "match_score": 11.4
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0288,
+          "match_score": 7.1
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.0709,
+          "match_score": 0.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0792,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.087,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.1466,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q07_cat_vi",
+      "group": "multilingual_pair",
+      "language": "vi",
+      "query": "chú mèo lông màu cam nhìn gần",
+      "expected_scene_id": "cat_single",
+      "expected_item_id": "eval_cat_single",
+      "top1_scene_id": "cat_single",
+      "top1_item_id": "eval_cat_single",
+      "top1_cosine": 0.075,
+      "top1_match_score": 41.7,
+      "expected_rank": 1,
+      "expected_cosine": 0.075,
+      "hardest_negative_scene_id": "ext_retina",
+      "hardest_negative_cosine": -0.0074,
+      "mean_negative_cosine": -0.0449,
+      "margin_vs_hardest_negative": 0.0824,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 51.84,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": 0.075,
+          "match_score": 41.7
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0074,
+          "match_score": 14.2
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0221,
+          "match_score": 9.3
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.0363,
+          "match_score": 4.6
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.0442,
+          "match_score": 1.9
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0455,
+          "match_score": 1.5
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0792,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.0799,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q08_cat_en",
+      "group": "multilingual_pair",
+      "language": "en",
+      "query": "close-up portrait of an orange cat",
+      "expected_scene_id": "cat_single",
+      "expected_item_id": "eval_cat_single",
+      "top1_scene_id": "cat_single",
+      "top1_item_id": "eval_cat_single",
+      "top1_cosine": 0.0597,
+      "top1_match_score": 36.6,
+      "expected_rank": 1,
+      "expected_cosine": 0.0597,
+      "hardest_negative_scene_id": "ext_retina",
+      "hardest_negative_cosine": -0.0549,
+      "mean_negative_cosine": -0.0829,
+      "margin_vs_hardest_negative": 0.1146,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 49.77,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": 0.0597,
+          "match_score": 36.6
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0549,
+          "match_score": 0.0
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.062,
+          "match_score": 0.0
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0679,
+          "match_score": 0.0
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0785,
+          "match_score": 0.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0961,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.1027,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.1183,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q09_hubble_vi",
+      "group": "extended_in_domain",
+      "language": "vi",
+      "query": "bầu trời vũ trụ với nhiều thiên hà và ngôi sao sáng",
+      "expected_scene_id": "ext_hubble_deep_field",
+      "expected_item_id": "eval_ext_hubble_deep_field",
+      "top1_scene_id": "ext_hubble_deep_field",
+      "top1_item_id": "eval_ext_hubble_deep_field",
+      "top1_cosine": 0.089,
+      "top1_match_score": 46.3,
+      "expected_rank": 1,
+      "expected_cosine": 0.089,
+      "hardest_negative_scene_id": "rocket_single",
+      "hardest_negative_cosine": 0.0074,
+      "mean_negative_cosine": -0.0298,
+      "margin_vs_hardest_negative": 0.0816,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 49.85,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": 0.089,
+          "match_score": 46.3
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": 0.0074,
+          "match_score": 19.1
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0146,
+          "match_score": 11.8
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.0213,
+          "match_score": 9.6
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0229,
+          "match_score": 9.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.0424,
+          "match_score": 2.5
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0432,
+          "match_score": 2.3
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.0719,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q10_retina_en",
+      "group": "extended_in_domain",
+      "language": "en",
+      "query": "orange medical retina eye scan showing blood vessels",
+      "expected_scene_id": "ext_retina",
+      "expected_item_id": "eval_ext_retina",
+      "top1_scene_id": "ext_retina",
+      "top1_item_id": "eval_ext_retina",
+      "top1_cosine": 0.1382,
+      "top1_match_score": 62.7,
+      "expected_rank": 1,
+      "expected_cosine": 0.1382,
+      "hardest_negative_scene_id": "cat_single",
+      "hardest_negative_cosine": -0.0034,
+      "mean_negative_cosine": -0.0524,
+      "margin_vs_hardest_negative": 0.1416,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 52.68,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": 0.1382,
+          "match_score": 62.7
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0034,
+          "match_score": 15.5
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.0354,
+          "match_score": 4.9
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0427,
+          "match_score": 2.4
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.0644,
+          "match_score": 0.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0681,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0755,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.0772,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q11_camera_vi",
+      "group": "extended_in_domain",
+      "language": "vi",
+      "query": "người đàn ông đứng cầm máy ảnh chụp hình ngoài trời",
+      "expected_scene_id": "ext_camera",
+      "expected_item_id": "eval_ext_camera",
+      "top1_scene_id": "ext_camera",
+      "top1_item_id": "eval_ext_camera",
+      "top1_cosine": 0.1039,
+      "top1_match_score": 51.3,
+      "expected_rank": 1,
+      "expected_cosine": 0.1039,
+      "hardest_negative_scene_id": "astronaut_3view",
+      "hardest_negative_cosine": -0.073,
+      "mean_negative_cosine": -0.0889,
+      "margin_vs_hardest_negative": 0.1769,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 47.86,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": 0.1039,
+          "match_score": 51.3
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.073,
+          "match_score": 0.0
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0766,
+          "match_score": 0.0
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0822,
+          "match_score": 0.0
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0851,
+          "match_score": 0.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0852,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.1074,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.1128,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q12_coins_en",
+      "group": "extended_in_domain",
+      "language": "en",
+      "query": "ancient round metal coins arranged on a flat surface",
+      "expected_scene_id": "ext_coins",
+      "expected_item_id": "eval_ext_coins",
+      "top1_scene_id": "ext_coins",
+      "top1_item_id": "eval_ext_coins",
+      "top1_cosine": 0.0873,
+      "top1_match_score": 45.8,
+      "expected_rank": 1,
+      "expected_cosine": 0.0873,
+      "hardest_negative_scene_id": "ext_hubble_deep_field",
+      "hardest_negative_cosine": -0.0589,
+      "mean_negative_cosine": -0.0858,
+      "margin_vs_hardest_negative": 0.1462,
+      "hit_top1": true,
+      "hit_top3": true,
+      "query_ms": 48.34,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": 0.0873,
+          "match_score": 45.8
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0589,
+          "match_score": 0.0
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0713,
+          "match_score": 0.0
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0747,
+          "match_score": 0.0
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0809,
+          "match_score": 0.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.0939,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.1025,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.1182,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q13_ood_car_vi",
+      "group": "out_of_domain",
+      "language": "vi",
+      "query": "chiếc ô tô màu đỏ chạy trên đường phố",
+      "expected_scene_id": null,
+      "expected_item_id": null,
+      "top1_scene_id": "ext_hubble_deep_field",
+      "top1_item_id": "eval_ext_hubble_deep_field",
+      "top1_cosine": -0.0382,
+      "top1_match_score": 3.9,
+      "expected_rank": null,
+      "expected_cosine": null,
+      "hardest_negative_scene_id": "ext_hubble_deep_field",
+      "hardest_negative_cosine": -0.0382,
+      "mean_negative_cosine": -0.0677,
+      "margin_vs_hardest_negative": null,
+      "hit_top1": null,
+      "hit_top3": null,
+      "query_ms": 50.04,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0382,
+          "match_score": 3.9
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.05,
+          "match_score": 0.0
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.0567,
+          "match_score": 0.0
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.0659,
+          "match_score": 0.0
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0666,
+          "match_score": 0.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0729,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0821,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.1093,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q14_ood_beach_vi",
+      "group": "out_of_domain",
+      "language": "vi",
+      "query": "bãi biển cát trắng lúc hoàng hôn",
+      "expected_scene_id": null,
+      "expected_item_id": null,
+      "top1_scene_id": "ext_camera",
+      "top1_item_id": "eval_ext_camera",
+      "top1_cosine": -0.0388,
+      "top1_match_score": 3.7,
+      "expected_rank": null,
+      "expected_cosine": null,
+      "hardest_negative_scene_id": "ext_camera",
+      "hardest_negative_cosine": -0.0388,
+      "mean_negative_cosine": -0.063,
+      "margin_vs_hardest_negative": null,
+      "hit_top1": null,
+      "hit_top3": null,
+      "query_ms": 50.87,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.0388,
+          "match_score": 3.7
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.0458,
+          "match_score": 1.4
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0532,
+          "match_score": 0.0
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.0534,
+          "match_score": 0.0
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.0695,
+          "match_score": 0.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.075,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.0773,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0911,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q15_ood_car_en",
+      "group": "out_of_domain",
+      "language": "en",
+      "query": "a red sports car on a highway",
+      "expected_scene_id": null,
+      "expected_item_id": null,
+      "top1_scene_id": "rocket_single",
+      "top1_item_id": "eval_rocket_single",
+      "top1_cosine": -0.0572,
+      "top1_match_score": 0.0,
+      "expected_rank": null,
+      "expected_cosine": null,
+      "hardest_negative_scene_id": "rocket_single",
+      "hardest_negative_cosine": -0.0572,
+      "mean_negative_cosine": -0.0859,
+      "margin_vs_hardest_negative": null,
+      "hit_top1": null,
+      "hit_top3": null,
+      "query_ms": 51.63,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.0572,
+          "match_score": 0.0
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.058,
+          "match_score": 0.0
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.0769,
+          "match_score": 0.0
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.0802,
+          "match_score": 0.0
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.0817,
+          "match_score": 0.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.094,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.1025,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.1366,
+          "match_score": 0.0
+        }
+      ]
+    },
+    {
+      "query_id": "q16_ood_beach_en",
+      "group": "out_of_domain",
+      "language": "en",
+      "query": "tropical beach sunset with palm trees",
+      "expected_scene_id": null,
+      "expected_item_id": null,
+      "top1_scene_id": "ext_hubble_deep_field",
+      "top1_item_id": "eval_ext_hubble_deep_field",
+      "top1_cosine": -0.1009,
+      "top1_match_score": 0.0,
+      "expected_rank": null,
+      "expected_cosine": null,
+      "hardest_negative_scene_id": "ext_hubble_deep_field",
+      "hardest_negative_cosine": -0.1009,
+      "mean_negative_cosine": -0.1165,
+      "margin_vs_hardest_negative": null,
+      "hit_top1": null,
+      "hit_top3": null,
+      "query_ms": 53.92,
+      "rankings": [
+        {
+          "rank": 1,
+          "item_id": "eval_ext_hubble_deep_field",
+          "scene_id": "ext_hubble_deep_field",
+          "title": "Ảnh mở rộng: Trường sâu Hubble với các thiên hà",
+          "cosine_similarity": -0.1009,
+          "match_score": 0.0
+        },
+        {
+          "rank": 2,
+          "item_id": "eval_cat_single",
+          "scene_id": "cat_single",
+          "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+          "cosine_similarity": -0.1016,
+          "match_score": 0.0
+        },
+        {
+          "rank": 3,
+          "item_id": "eval_ext_retina",
+          "scene_id": "ext_retina",
+          "title": "Ảnh mở rộng: Ảnh đáy mắt võng mạc mạch máu",
+          "cosine_similarity": -0.1051,
+          "match_score": 0.0
+        },
+        {
+          "rank": 4,
+          "item_id": "eval_rocket_single",
+          "scene_id": "rocket_single",
+          "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+          "cosine_similarity": -0.1087,
+          "match_score": 0.0
+        },
+        {
+          "rank": 5,
+          "item_id": "eval_coffee_2view",
+          "scene_id": "coffee_2view",
+          "title": "Bộ 2 ảnh: Tách cà phê espresso",
+          "cosine_similarity": -0.1163,
+          "match_score": 0.0
+        },
+        {
+          "rank": 6,
+          "item_id": "eval_ext_camera",
+          "scene_id": "ext_camera",
+          "title": "Ảnh mở rộng: Nhiếp ảnh gia cầm máy ảnh ngoài trời",
+          "cosine_similarity": -0.1242,
+          "match_score": 0.0
+        },
+        {
+          "rank": 7,
+          "item_id": "eval_astronaut_3view",
+          "scene_id": "astronaut_3view",
+          "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "cosine_similarity": -0.1311,
+          "match_score": 0.0
+        },
+        {
+          "rank": 8,
+          "item_id": "eval_ext_coins",
+          "scene_id": "ext_coins",
+          "title": "Ảnh mở rộng: Các đồng xu Hy Lạp cổ",
+          "cosine_similarity": -0.144,
+          "match_score": 0.0
+        }
+      ]
+    }
+  ]
+}

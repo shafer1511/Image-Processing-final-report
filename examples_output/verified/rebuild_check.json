@@ -1,0 +1,42 @@
+{
+  "item_count": 4,
+  "rankings_identical": true,
+  "rankings": {
+    "vi": [
+      [
+        "20267d7843c2",
+        0.1113
+      ],
+      [
+        "sample_rocket_single",
+        -0.0056
+      ],
+      [
+        "sample_coffee_2view",
+        -0.0549
+      ],
+      [
+        "sample_cat_single",
+        -0.0571
+      ]
+    ],
+    "en": [
+      [
+        "20267d7843c2",
+        0.1128
+      ],
+      [
+        "sample_rocket_single",
+        -0.0024
+      ],
+      [
+        "sample_cat_single",
+        -0.0395
+      ],
+      [
+        "sample_coffee_2view",
+        -0.0466
+      ]
+    ]
+  }
+}

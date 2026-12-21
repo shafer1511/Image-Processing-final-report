@@ -1,0 +1,495 @@
+{
+  "generated_at": "2026-12-18T13:20:20.585182+00:00",
+  "device": {
+    "device": "cpu",
+    "name": "CPU (Fallback)",
+    "vram_mb": 0,
+    "torch_version": "2.7.1+cpu"
+  },
+  "models": {
+    "restoration_baseline_bilateral": "OpenCV Bilateral Filter (d=9, strength=10)",
+    "restoration_baseline_nlm": "OpenCV Non-Local Means (h=10, hColor=10)",
+    "restoration_deep": "DnCNN Color Blind (20 layers, cszn/KAIR)",
+    "depth": "depth-anything/Depth-Anything-V2-Small-hf",
+    "semantic": "google/siglip-base-patch16-256-multilingual"
+  },
+  "model_load_ms": {
+    "dncnn_ms": 58.72,
+    "depth_anything_ms": 9116.22,
+    "siglip_ms": 1561.29
+  },
+  "scene_count": 4,
+  "scenes": [
+    {
+      "scene_id": "astronaut_3view",
+      "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+      "category": "multi_view",
+      "num_views": 3,
+      "source_credit": "NASA Public Domain (Eileen Collins via scikit-image.data.astronaut)",
+      "image_size": [
+        741,
+        641
+      ],
+      "step1_alignment": {
+        "status": "accepted",
+        "reason": "Căn chỉnh và ghép thành công 3 ảnh quanh ảnh tham chiếu #2 (886 cặp inlier, tỷ lệ giữ lại 92.7%, vùng chồng lấp tối thiểu 79.2%).",
+        "reference_index": 1,
+        "detector": "SIFT",
+        "keypoints_per_image": [
+          1998,
+          1993,
+          1758
+        ],
+        "raw_matches": 3756,
+        "filtered_matches": 956,
+        "inliers": 886,
+        "inlier_ratio": 0.9268,
+        "overlap_ratio": 0.7922,
+        "pairs": [
+          {
+            "pair": "1->2",
+            "raw": 1998,
+            "filtered": 493,
+            "inliers": 452,
+            "inlier_ratio": 0.917,
+            "overlap": 0.795
+          },
+          {
+            "pair": "3->2",
+            "raw": 1758,
+            "filtered": 463,
+            "inliers": 434,
+            "inlier_ratio": 0.937,
+            "overlap": 0.792
+          }
+        ],
+        "runtime_ms": 343.83
+      },
+      "step2_restoration": {
+        "baseline_strength": 10.0,
+        "roi": [
+          194,
+          394,
+          160,
+          160
+        ],
+        "gt_alignment_note": "Đã căn chỉnh ảnh sạch theo hệ tọa độ ảnh ghép (Homography 819 inliers) để tính PSNR/SSIM chính xác.",
+        "versions": {
+          "degraded": {
+            "psnr": 26.07,
+            "ssim": 0.5221
+          },
+          "bilateral": {
+            "psnr": 31.05,
+            "ssim": 0.7987,
+            "runtime_ms": 11.48
+          },
+          "nlm": {
+            "psnr": 29.96,
+            "ssim": 0.7823,
+            "runtime_ms": 465.93
+          },
+          "deep": {
+            "psnr": 32.54,
+            "ssim": 0.8314,
+            "runtime_ms": 1733.92
+          }
+        },
+        "improvements": {
+          "deep_vs_degraded": {
+            "psnr_db": 6.47,
+            "ssim": 0.3093
+          },
+          "deep_vs_nlm": {
+            "psnr_db": 2.58,
+            "ssim": 0.0491
+          },
+          "deep_vs_bilateral": {
+            "psnr_db": 1.49,
+            "ssim": 0.0327
+          }
+        },
+        "restore_image_call_ms": {
+          "nlm_call_ms": 3215.75,
+          "bilateral_call_ms": 2711.14
+        }
+      },
+      "step3_depth": {
+        "source": "deep",
+        "params": {
+          "blur_strength": 16.0,
+          "focus_threshold": 0.5,
+          "feather_width": 0.18,
+          "invert_focus": false,
+          "bg_desaturate": 0.15
+        },
+        "depth_estimate_ms": 669.53,
+        "depth_effect_ms": 101.97,
+        "total_ms": 771.5
+      },
+      "step4_semantic_encode": {
+        "model_id": "google/siglip-base-patch16-256-multilingual",
+        "embedding_dim": 768,
+        "siglip_encode_image_ms": 196.93,
+        "siglip_encode_depth_effect_ms": 157.21,
+        "siglip_encode_text_ms": 55.07
+      },
+      "total_pipeline_ms": 3046.18
+    },
+    {
+      "scene_id": "coffee_2view",
+      "title": "Bộ 2 ảnh: Tách cà phê espresso",
+      "category": "multi_view",
+      "num_views": 2,
+      "source_credit": "Rachel Michetti, CC0 Public Domain (via scikit-image.data.coffee)",
+      "image_size": [
+        848,
+        514
+      ],
+      "step1_alignment": {
+        "status": "accepted",
+        "reason": "Căn chỉnh và ghép thành công 2 ảnh quanh ảnh tham chiếu #1 (124 cặp inlier, tỷ lệ giữ lại 87.9%, vùng chồng lấp tối thiểu 58.6%).",
+        "reference_index": 0,
+        "detector": "SIFT",
+        "keypoints_per_image": [
+          1517,
+          1026
+        ],
+        "raw_matches": 1026,
+        "filtered_matches": 141,
+        "inliers": 124,
+        "inlier_ratio": 0.8794,
+        "overlap_ratio": 0.5861,
+        "pairs": [
+          {
+            "pair": "2->1",
+            "raw": 1026,
+            "filtered": 141,
+            "inliers": 124,
+            "inlier_ratio": 0.879,
+            "overlap": 0.586
+          }
+        ],
+        "runtime_ms": 207.28
+      },
+      "step2_restoration": {
+        "baseline_strength": 10.0,
+        "roi": [
+          419,
+          273,
+          160,
+          160
+        ],
+        "gt_alignment_note": "Đã căn chỉnh ảnh sạch theo hệ tọa độ ảnh ghép (Homography 392 inliers) để tính PSNR/SSIM chính xác.",
+        "versions": {
+          "degraded": {
+            "psnr": 23.36,
+            "ssim": 0.4011
+          },
+          "bilateral": {
+            "psnr": 28.82,
+            "ssim": 0.7692,
+            "runtime_ms": 3.77
+          },
+          "nlm": {
+            "psnr": 27.17,
+            "ssim": 0.7012,
+            "runtime_ms": 503.37
+          },
+          "deep": {
+            "psnr": 30.02,
+            "ssim": 0.8405,
+            "runtime_ms": 1880.85
+          }
+        },
+        "improvements": {
+          "deep_vs_degraded": {
+            "psnr_db": 6.66,
+            "ssim": 0.4394
+          },
+          "deep_vs_nlm": {
+            "psnr_db": 2.85,
+            "ssim": 0.1393
+          },
+          "deep_vs_bilateral": {
+            "psnr_db": 1.2,
+            "ssim": 0.0713
+          }
+        },
+        "restore_image_call_ms": {
+          "nlm_call_ms": 2767.08,
+          "bilateral_call_ms": 2299.33
+        }
+      },
+      "step3_depth": {
+        "source": "deep",
+        "params": {
+          "blur_strength": 16.0,
+          "focus_threshold": 0.5,
+          "feather_width": 0.18,
+          "invert_focus": false,
+          "bg_desaturate": 0.15
+        },
+        "depth_estimate_ms": 1184.68,
+        "depth_effect_ms": 121.3,
+        "total_ms": 1305.98
+      },
+      "step4_semantic_encode": {
+        "model_id": "google/siglip-base-patch16-256-multilingual",
+        "embedding_dim": 768,
+        "siglip_encode_image_ms": 211.79,
+        "siglip_encode_depth_effect_ms": 255.4,
+        "siglip_encode_text_ms": 72.52
+      },
+      "total_pipeline_ms": 3605.9
+    },
+    {
+      "scene_id": "rocket_single",
+      "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+      "category": "single_image",
+      "num_views": 1,
+      "source_credit": "SpaceX, CC0 Public Domain (via scikit-image.data.rocket)",
+      "image_size": [
+        640,
+        427
+      ],
+      "step1_alignment": {
+        "status": "single_passthrough",
+        "reason": "Chế độ ảnh đơn: bỏ qua bước ghép ảnh và chuyển thẳng sang Bước 2 (Phục hồi ảnh).",
+        "reference_index": 0,
+        "detector": "sift",
+        "keypoints_per_image": [],
+        "raw_matches": 0,
+        "filtered_matches": 0,
+        "inliers": 0,
+        "inlier_ratio": 1.0,
+        "overlap_ratio": 1.0,
+        "pairs": [],
+        "runtime_ms": 0.7
+      },
+      "step2_restoration": {
+        "baseline_strength": 10.0,
+        "roi": [
+          182,
+          192,
+          160,
+          142
+        ],
+        "gt_alignment_note": "Ảnh sạch cùng kích thước được giả định đã đồng tọa độ với đầu vào.",
+        "versions": {
+          "degraded": {
+            "psnr": 20.46,
+            "ssim": 0.2241
+          },
+          "bilateral": {
+            "psnr": 28.07,
+            "ssim": 0.5628,
+            "runtime_ms": 4.29
+          },
+          "nlm": {
+            "psnr": 22.35,
+            "ssim": 0.353,
+            "runtime_ms": 562.29
+          },
+          "deep": {
+            "psnr": 31.36,
+            "ssim": 0.8949,
+            "runtime_ms": 2345.61
+          }
+        },
+        "improvements": {
+          "deep_vs_degraded": {
+            "psnr_db": 10.9,
+            "ssim": 0.6708
+          },
+          "deep_vs_nlm": {
+            "psnr_db": 9.01,
+            "ssim": 0.5419
+          },
+          "deep_vs_bilateral": {
+            "psnr_db": 3.29,
+            "ssim": 0.3321
+          }
+        },
+        "restore_image_call_ms": {
+          "nlm_call_ms": 2274.95,
+          "bilateral_call_ms": 1664.15
+        }
+      },
+      "step3_depth": {
+        "source": "deep",
+        "params": {
+          "blur_strength": 16.0,
+          "focus_threshold": 0.5,
+          "feather_width": 0.18,
+          "invert_focus": false,
+          "bg_desaturate": 0.15
+        },
+        "depth_estimate_ms": 864.95,
+        "depth_effect_ms": 76.95,
+        "total_ms": 941.9
+      },
+      "step4_semantic_encode": {
+        "model_id": "google/siglip-base-patch16-256-multilingual",
+        "embedding_dim": 768,
+        "siglip_encode_image_ms": 471.84,
+        "siglip_encode_depth_effect_ms": 260.89,
+        "siglip_encode_text_ms": 194.84
+      },
+      "total_pipeline_ms": 3760.05
+    },
+    {
+      "scene_id": "cat_single",
+      "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+      "category": "single_image",
+      "num_views": 1,
+      "source_credit": "Stefan van der Walt, CC0 Public Domain (via scikit-image.data.chelsea)",
+      "image_size": [
+        676,
+        450
+      ],
+      "step1_alignment": {
+        "status": "single_passthrough",
+        "reason": "Chế độ ảnh đơn: bỏ qua bước ghép ảnh và chuyển thẳng sang Bước 2 (Phục hồi ảnh).",
+        "reference_index": 0,
+        "detector": "sift",
+        "keypoints_per_image": [],
+        "raw_matches": 0,
+        "filtered_matches": 0,
+        "inliers": 0,
+        "inlier_ratio": 1.0,
+        "overlap_ratio": 1.0,
+        "pairs": [],
+        "runtime_ms": 0.6
+      },
+      "step2_restoration": {
+        "baseline_strength": 10.0,
+        "roi": [
+          240,
+          54,
+          160,
+          150
+        ],
+        "gt_alignment_note": "Ảnh sạch cùng kích thước được giả định đã đồng tọa độ với đầu vào.",
+        "versions": {
+          "degraded": {
+            "psnr": 20.59,
+            "ssim": 0.2652
+          },
+          "bilateral": {
+            "psnr": 28.75,
+            "ssim": 0.6456,
+            "runtime_ms": 1.68
+          },
+          "nlm": {
+            "psnr": 28.73,
+            "ssim": 0.7606,
+            "runtime_ms": 512.06
+          },
+          "deep": {
+            "psnr": 34.73,
+            "ssim": 0.9115,
+            "runtime_ms": 1151.02
+          }
+        },
+        "improvements": {
+          "deep_vs_degraded": {
+            "psnr_db": 14.14,
+            "ssim": 0.6463
+          },
+          "deep_vs_nlm": {
+            "psnr_db": 6.0,
+            "ssim": 0.1509
+          },
+          "deep_vs_bilateral": {
+            "psnr_db": 5.98,
+            "ssim": 0.2659
+          }
+        },
+        "restore_image_call_ms": {
+          "nlm_call_ms": 2329.25,
+          "bilateral_call_ms": 1841.0
+        }
+      },
+      "step3_depth": {
+        "source": "deep",
+        "params": {
+          "blur_strength": 16.0,
+          "focus_threshold": 0.5,
+          "feather_width": 0.18,
+          "invert_focus": false,
+          "bg_desaturate": 0.15
+        },
+        "depth_estimate_ms": 835.35,
+        "depth_effect_ms": 78.38,
+        "total_ms": 913.73
+      },
+      "step4_semantic_encode": {
+        "model_id": "google/siglip-base-patch16-256-multilingual",
+        "embedding_dim": 768,
+        "siglip_encode_image_ms": 189.76,
+        "siglip_encode_depth_effect_ms": 288.45,
+        "siglip_encode_text_ms": 89.05
+      },
+      "total_pipeline_ms": 2255.11
+    }
+  ],
+  "averages": {
+    "degraded": {
+      "mean_psnr": 22.62,
+      "mean_ssim": 0.3531
+    },
+    "bilateral": {
+      "mean_psnr": 29.17,
+      "mean_ssim": 0.6941,
+      "mean_runtime_ms": 5.3
+    },
+    "nlm": {
+      "mean_psnr": 27.05,
+      "mean_ssim": 0.6493,
+      "mean_runtime_ms": 510.91
+    },
+    "deep": {
+      "mean_psnr": 32.16,
+      "mean_ssim": 0.8696,
+      "mean_runtime_ms": 1777.85
+    },
+    "mean_improvements": {
+      "deep_vs_degraded": {
+        "psnr_db": 9.54,
+        "ssim": 0.5164
+      },
+      "deep_vs_nlm": {
+        "psnr_db": 5.11,
+        "ssim": 0.2203
+      },
+      "deep_vs_bilateral": {
+        "psnr_db": 2.99,
+        "ssim": 0.1755
+      }
+    },
+    "mean_runtimes_ms": {
+      "step1_alignment": 138.1,
+      "step2_bilateral": 5.3,
+      "step2_nlm": 510.91,
+      "step2_deep": 1777.85,
+      "step3_depth_estimate": 888.63,
+      "step3_depth_effect": 94.65,
+      "step3_total": 983.28,
+      "step4_encode_image": 267.58,
+      "step4_encode_text": 102.87,
+      "total_pipeline_ms": 3166.81
+    }
+  },
+  "rejection_gate_check": {
+    "scene_id": "error_different_scenes",
+    "status": "rejected",
+    "reason": "Cặp ảnh #2→#1 chỉ có 3 cặp điểm sau lọc tỷ lệ Lowe (cần tối thiểu 12). Bạn có thể chọn tiếp tục Bước 2 chỉ với ảnh tham chiếu (#1).",
+    "raw_matches": 342,
+    "filtered_matches": 3,
+    "inliers": 0,
+    "inlier_ratio": 0.0,
+    "overlap_ratio": 0.0,
+    "runtime_ms": 70.97
+  }
+}

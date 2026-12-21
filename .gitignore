@@ -1,0 +1,83 @@
+# Python environments and generated files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv*/
+venv/
+
+# Downloaded weights, browser binaries and local application state
+/models_cache/
+*.pth
+*.safetensors
+/.demo_runtime/
+/data/archive/
+/dist/
+/docs/recordings/
+/docs/previews/
+/docs/*.xml
+
+# Local tools, credentials and internal working notes
+/.agents/
+/.codex/
+.env
+.env.*
+!.env.example
+/CODEX_PLAN.md
+/final-project (2).pdf
+
+# Ephemeral browser session scratch outputs & partial downloads
+data/sessions/
+*.pth.tmp
+*.tmp
+*.log
+
+# Keep the original camera roll, spare photos and local indexes private.
+data/real_photos/images/
+data/real_photos/_classified/
+data/real_photos/inventory.csv
+data/real_photos/images-*.zip
+examples_output/real_photos/archive/
+/examples_output/astronaut_3view/
+/examples_output/verified/browser_collection.zip
+/examples_output/verified/astronaut_3view/session.zip
+
+# Version only the real-photo evidence selected for the report.
+/examples_output/real_photos/**
+!/examples_output/real_photos/**/
+!/examples_output/real_photos/collection.zip
+!/examples_output/real_photos/desk_3view/step1_inliers.png
+!/examples_output/real_photos/desk_3view/step1_merged.png
+!/examples_output/real_photos/desk_3view/step1_valid_mask.png
+!/examples_output/real_photos/desk_3view/step1_warp_overlay.png
+!/examples_output/real_photos/desk_3view/step2_bilateral_crop.png
+!/examples_output/real_photos/desk_3view/step2_deep_crop.png
+!/examples_output/real_photos/desk_3view/step2_degraded_crop.png
+!/examples_output/real_photos/desk_3view/step2_nlm_crop.png
+!/examples_output/real_photos/desk_manual.png
+!/examples_output/real_photos/evaluation_summary.json
+!/examples_output/real_photos/lowlight_1view/step2_bilateral_crop.png
+!/examples_output/real_photos/lowlight_1view/step2_deep_crop.png
+!/examples_output/real_photos/lowlight_1view/step2_degraded_crop.png
+!/examples_output/real_photos/lowlight_1view/step2_nlm_crop.png
+!/examples_output/real_photos/outdoor_1view/step2_bilateral_crop.png
+!/examples_output/real_photos/outdoor_1view/step2_deep_crop.png
+!/examples_output/real_photos/outdoor_1view/step2_degraded_crop.png
+!/examples_output/real_photos/outdoor_1view/step2_nlm_crop.png
+!/examples_output/real_photos/outdoor_1view/step3_boundary.png
+!/examples_output/real_photos/outdoor_1view/step3_depth_effect.png
+!/examples_output/real_photos/outdoor_1view/step3_depth_vis.png
+!/examples_output/real_photos/outdoor_1view/step3_soft_mask.png
+!/examples_output/real_photos/subject_depth_1view/step2_bilateral_crop.png
+!/examples_output/real_photos/subject_depth_1view/step2_deep_crop.png
+!/examples_output/real_photos/subject_depth_1view/step2_degraded_crop.png
+!/examples_output/real_photos/subject_depth_1view/step2_nlm_crop.png
+!/examples_output/real_photos/subject_depth_1view/step3_boundary.png
+!/examples_output/real_photos/subject_depth_1view/step3_depth_effect.png
+!/examples_output/real_photos/subject_depth_1view/step3_depth_vis.png
+!/examples_output/real_photos/subject_depth_1view/step3_soft_mask.png
+!/examples_output/real_photos/summary.md
+!/examples_output/real_photos/window_1view/step2_bilateral_crop.png
+!/examples_output/real_photos/window_1view/step2_deep_crop.png
+!/examples_output/real_photos/window_1view/step2_degraded_crop.png
+!/examples_output/real_photos/window_1view/step2_nlm_crop.png

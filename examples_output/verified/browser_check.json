@@ -1,0 +1,66 @@
+{
+  "page_errors": [],
+  "checks": [
+    "empty_export",
+    "one_click_demo",
+    "slider_latest",
+    "download_zip",
+    "multiscene_import",
+    "multiscene_search_vi",
+    "multiscene_search_en",
+    "source_change",
+    "restore_invalidates",
+    "reference_recovery",
+    "empty_query",
+    "missing_model_simulated"
+  ],
+  "multiscene_demo": {
+    "imported_bundle": "collection.zip",
+    "gallery_count_after_import": 5,
+    "vi_query": "chú mèo lông màu cam nhìn gần",
+    "vi_hit_cards": 5,
+    "vi_top1_header": "#1 · Ảnh đơn: Chân dung chú mèo lông cam",
+    "en_query": "a cup of coffee on a saucer",
+    "en_hit_cards": 5,
+    "en_top1_header": "#1 · Bộ 2 ảnh: Tách cà phê espresso"
+  },
+  "subtitles": [
+    {
+      "time_sec": 0.078,
+      "text": "[1/7] Khởi động Studio · Kiểm tra lỗi xuất kho rỗng (HTTP 422)"
+    },
+    {
+      "time_sec": 2.172,
+      "text": "[2/7] Bước 1–4 Demo 1 lần bấm: Ghép 3 góc nhìn Phi hành gia → DnCNN → Depth → SigLIP"
+    },
+    {
+      "time_sec": 25.578,
+      "text": "[3/7] Bước 2: So sánh NLM vs DnCNN & soi vùng chi tiết ROI đồng bộ"
+    },
+    {
+      "time_sec": 27.453,
+      "text": "[4/7] Bước 3: Chỉnh cường độ làm mờ hậu cảnh Depth-Anything-V2 thời gian thực"
+    },
+    {
+      "time_sec": 29.625,
+      "text": "[5/7] Bước 4: Nhập bộ sưu tập 4 cảnh & Tìm kiếm ngữ nghĩa Việt–Anh đa cảnh"
+    },
+    {
+      "time_sec": 43.047,
+      "text": "[6/7] Kiểm thử ca lỗi: 2 ảnh khác cảnh (Rejected) → Tiếp tục bằng ảnh tham chiếu"
+    },
+    {
+      "time_sec": 50.062,
+      "text": "[7/7] Kiểm thử ca lỗi: Truy vấn trống (HTTP 422) & Thiếu weights (HTTP 503 mô phỏng)"
+    }
+  ],
+  "video": {
+    "width": 1440,
+    "height": 1000,
+    "frames": 1335,
+    "fps": 25.0,
+    "duration_sec": 53.4,
+    "wall_clock_sec": 53.45,
+    "used_webm_pts": true
+  }
+}

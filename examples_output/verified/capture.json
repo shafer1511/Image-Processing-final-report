@@ -1,0 +1,9 @@
+{
+  "session_item_id": "20267d7843c2",
+  "models": {
+    "restoration_baseline": "OpenCV Non-Local Means / Bilateral Filter",
+    "restoration_deep": "DnCNN Color Blind (20 layers, cszn/KAIR)",
+    "depth": "depth-anything/Depth-Anything-V2-Small-hf",
+    "semantic": "google/siglip-base-patch16-256-multilingual"
+  }
+}

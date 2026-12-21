@@ -1,0 +1,21 @@
+.git
+.agents
+.codex
+.venv*
+venv
+__pycache__
+**/__pycache__
+.pytest_cache
+.env
+.env.*
+models_cache
+.demo_runtime
+dist
+data/archive
+data/sessions
+data/real_photos
+examples_output
+docs/recordings
+docs/*.xml
+CODEX_PLAN.md
+final-project (2).pdf

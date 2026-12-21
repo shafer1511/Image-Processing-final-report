@@ -1,0 +1,75 @@
+{
+  "session_id": "bd83b16e3d2f",
+  "source_label": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+  "step1_alignment": {
+    "status": "accepted",
+    "reason": "Căn chỉnh và ghép thành công 3 ảnh quanh ảnh tham chiếu #2 (886 cặp inlier, tỷ lệ giữ lại 92.7%, vùng chồng lấp tối thiểu 79.2%).",
+    "stats": {
+      "keypoints_per_image": [
+        1998,
+        1993,
+        1758
+      ],
+      "raw_matches": 3756,
+      "filtered_matches": 956,
+      "inliers": 886,
+      "inlier_ratio": 0.9268,
+      "overlap_ratio": 0.7922,
+      "detector": "SIFT",
+      "pairs": [
+        {
+          "pair": "1->2",
+          "raw": 1998,
+          "filtered": 493,
+          "inliers": 452,
+          "inlier_ratio": 0.917,
+          "overlap": 0.795
+        },
+        {
+          "pair": "3->2",
+          "raw": 1758,
+          "filtered": 463,
+          "inliers": 434,
+          "inlier_ratio": 0.937,
+          "overlap": 0.792
+        }
+      ]
+    },
+    "used_reference_fallback": false
+  },
+  "step2_restoration": {
+    "baseline_method": "nlm",
+    "roi": [
+      194,
+      394,
+      160,
+      160
+    ],
+    "metrics": {
+      "degraded": {
+        "psnr": 26.07,
+        "ssim": 0.5221
+      },
+      "baseline": {
+        "psnr": 29.96,
+        "ssim": 0.7823
+      },
+      "deep": {
+        "psnr": 32.54,
+        "ssim": 0.8314
+      }
+    },
+    "gt_alignment_note": "Đã căn chỉnh ảnh sạch theo hệ tọa độ ảnh ghép (Homography 819 inliers) để tính PSNR/SSIM chính xác."
+  },
+  "step3_depth": {
+    "source": "deep",
+    "params": {
+      "source": "deep",
+      "blur_strength": 16.0,
+      "focus_threshold": 0.5,
+      "feather_width": 0.18,
+      "invert_focus": false,
+      "bg_desaturate": 0.15
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "version": "1.0",
+  "usage_note": "Sao chép tệp này thành data/real_photos/manifest.json sau khi thả 7 ảnh tự chụp vào 4 thư mục con và cập nhật lại tên tệp hoặc câu truy vấn nếu cần. Nếu không có manifest.json, scripts/evaluate_real_photos.py sẽ tự quét các thư mục con chứa 1-3 ảnh (.jpg/.jpeg/.png/.webp, bỏ qua clean_gt.*).",
+  "scenes": [
+    {
+      "id": "desk_3view",
+      "title": "Bàn học / lớp học nhiều góc (3 ảnh)",
+      "description": "3 góc chụp chồng lấp bàn học hoặc không gian lớp học để kiểm thử căn chỉnh SIFT + RANSAC và ghép ảnh đa góc.",
+      "category": "multi_view",
+      "views": [
+        "desk_3view/view_1.jpg",
+        "desk_3view/view_2.jpg",
+        "desk_3view/view_3.jpg"
+      ],
+      "clean_gt": null,
+      "expected_alignment": "accepted",
+      "suggested_queries": [
+        "bàn học có sách vở và đồ dùng học tập",
+        "a study desk with books and notebooks"
+      ]
+    },
+    {
+      "id": "subject_depth_1view",
+      "title": "Chủ thể nổi bật trước hậu cảnh (1 ảnh)",
+      "description": "1 ảnh có tách lớp tiền cảnh và hậu cảnh rõ ràng để kiểm thử ước lượng độ sâu Depth Anything V2 và xóa phông mềm.",
+      "category": "single_image",
+      "views": [
+        "subject_depth_1view/view_1.jpg"
+      ],
+      "clean_gt": null,
+      "expected_alignment": "single_passthrough",
+      "suggested_queries": [
+        "chủ thể đặt ở tiền cảnh trước phông nền rõ chiều sâu",
+        "a foreground subject standing in front of a blurred background"
+      ]
+    },
+    {
+      "id": "outdoor_2view",
+      "title": "Khung cảnh ngoài trời (2 ảnh)",
+      "description": "2 góc chụp chồng lấp ngoài trời để kiểm thử ghép 2 ảnh, cân bằng phơi sáng và khử nhiễu.",
+      "category": "multi_view",
+      "views": [
+        "outdoor_2view/view_1.jpg",
+        "outdoor_2view/view_2.jpg"
+      ],
+      "clean_gt": null,
+      "expected_alignment": "accepted",
+      "suggested_queries": [
+        "khung cảnh ngoài trời có cây xanh và tòa nhà",
+        "an outdoor scene with trees and buildings"
+      ]
+    },
+    {
+      "id": "lowlight_noisy_1view",
+      "title": "Ảnh thiếu sáng nhiễu cảm biến thật (1 ảnh)",
+      "description": "1 ảnh chụp trong điều kiện thiếu sáng có nhiễu thật để so sánh trực quan NLM, Bilateral và DnCNN.",
+      "category": "single_image",
+      "views": [
+        "lowlight_noisy_1view/view_1.jpg"
+      ],
+      "clean_gt": null,
+      "expected_alignment": "single_passthrough",
+      "suggested_queries": [
+        "khung cảnh chụp trong điều kiện thiếu sáng vào buổi tối",
+        "an indoor or evening scene captured in low light"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "session_id": "bd83b16e3d2f",
+  "baseline_method": "nlm",
+  "image_size": [
+    741,
+    641
+  ],
+  "roi": [
+    194,
+    394,
+    160,
+    160
+  ],
+  "degraded_url": "/media/sessions/bd83b16e3d2f/step2_degraded.png?v=1797350322318",
+  "baseline_url": "/media/sessions/bd83b16e3d2f/step2_baseline.png?v=1797350322318",
+  "deep_url": "/media/sessions/bd83b16e3d2f/step2_deep.png?v=1797350322318",
+  "clean_aligned_url": "/media/sessions/bd83b16e3d2f/step2_clean_aligned.png?v=1797350322318",
+  "crops": {
+    "degraded_crop": "/media/sessions/bd83b16e3d2f/step2_degraded_crop.png?v=1797350322157",
+    "baseline_crop": "/media/sessions/bd83b16e3d2f/step2_baseline_crop.png?v=1797350322160",
+    "deep_crop": "/media/sessions/bd83b16e3d2f/step2_deep_crop.png?v=1797350322161",
+    "clean_crop": "/media/sessions/bd83b16e3d2f/step2_clean_crop.png?v=1797350322164"
+  },
+  "error_maps": {
+    "degraded_err": "/media/sessions/bd83b16e3d2f/step2_degraded_err.png?v=1797350322203",
+    "baseline_err": "/media/sessions/bd83b16e3d2f/step2_baseline_err.png?v=1797350322241",
+    "deep_err": "/media/sessions/bd83b16e3d2f/step2_deep_err.png?v=1797350322274"
+  },
+  "metrics": {
+    "degraded": {
+      "psnr": 26.07,
+      "ssim": 0.5221
+    },
+    "baseline": {
+      "psnr": 29.96,
+      "ssim": 0.7823
+    },
+    "deep": {
+      "psnr": 32.54,
+      "ssim": 0.8314
+    }
+  },
+  "gt_alignment_note": "Đã căn chỉnh ảnh sạch theo hệ tọa độ ảnh ghép (Homography 819 inliers) để tính PSNR/SSIM chính xác."
+}

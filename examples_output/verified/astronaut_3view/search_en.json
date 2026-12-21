@@ -1,0 +1,151 @@
+{
+  "query": "portrait of an astronaut in an orange suit",
+  "model_id": "google/siglip-base-patch16-256-multilingual",
+  "supported_languages": [
+    "Tiếng Việt (vi)",
+    "English (en)"
+  ],
+  "total_archive_items": 4,
+  "results": [
+    {
+      "item": {
+        "item_id": "20267d7843c2",
+        "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+        "created_at": "2026-12-15T15:58:48.414806+00:00",
+        "index_source": "restored",
+        "restored_rel": "restored.png",
+        "depth_effect_rel": "depth_effect.png",
+        "metadata": {
+          "note": "",
+          "source_label": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+          "alignment_status": "accepted",
+          "restoration_source": "deep",
+          "metrics": {
+            "degraded": {
+              "psnr": 26.07,
+              "ssim": 0.5221
+            },
+            "baseline": {
+              "psnr": 29.96,
+              "ssim": 0.7823
+            },
+            "deep": {
+              "psnr": 32.54,
+              "ssim": 0.8314
+            }
+          },
+          "depth_params": {
+            "source": "deep",
+            "blur_strength": 16.0,
+            "focus_threshold": 0.5,
+            "feather_width": 0.18,
+            "invert_focus": false,
+            "bg_desaturate": 0.15
+          },
+          "sample_id": "astronaut_3view",
+          "pipeline_version": 2
+        },
+        "restored_url": "/media/archive/20267d7843c2/restored.png",
+        "depth_effect_url": "/media/archive/20267d7843c2/depth_effect.png"
+      },
+      "cosine_similarity": 0.1128,
+      "match_score": 54.3
+    },
+    {
+      "item": {
+        "item_id": "sample_rocket_single",
+        "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+        "created_at": "2026-12-15T15:58:55.843825+00:00",
+        "index_source": "restored",
+        "restored_rel": "restored.png",
+        "depth_effect_rel": "depth_effect.png",
+        "metadata": {
+          "sample_id": "rocket_single",
+          "seeded_sample": "rocket_single",
+          "restoration_source": "deep",
+          "pipeline_version": 2,
+          "source_credit": "SpaceX, CC0 Public Domain (via scikit-image.data.rocket)",
+          "suggested_queries": [
+            "tên lửa trên bệ phóng vào ban đêm",
+            "a rocket standing on a launchpad at night"
+          ],
+          "alignment_status": "single_passthrough",
+          "depth_params": {
+            "blur_strength": 16.0,
+            "focus_threshold": 0.5,
+            "feather_width": 0.18,
+            "bg_desaturate": 0.15
+          }
+        },
+        "restored_url": "/media/archive/sample_rocket_single/restored.png",
+        "depth_effect_url": "/media/archive/sample_rocket_single/depth_effect.png"
+      },
+      "cosine_similarity": -0.0024,
+      "match_score": 15.9
+    },
+    {
+      "item": {
+        "item_id": "sample_cat_single",
+        "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+        "created_at": "2026-12-15T15:58:58.376189+00:00",
+        "index_source": "restored",
+        "restored_rel": "restored.png",
+        "depth_effect_rel": "depth_effect.png",
+        "metadata": {
+          "sample_id": "cat_single",
+          "seeded_sample": "cat_single",
+          "restoration_source": "deep",
+          "pipeline_version": 2,
+          "source_credit": "Stefan van der Walt, CC0 Public Domain (via scikit-image.data.chelsea)",
+          "suggested_queries": [
+            "chú mèo lông màu cam nhìn gần",
+            "close-up portrait of an orange cat"
+          ],
+          "alignment_status": "single_passthrough",
+          "depth_params": {
+            "blur_strength": 16.0,
+            "focus_threshold": 0.5,
+            "feather_width": 0.18,
+            "bg_desaturate": 0.15
+          }
+        },
+        "restored_url": "/media/archive/sample_cat_single/restored.png",
+        "depth_effect_url": "/media/archive/sample_cat_single/depth_effect.png"
+      },
+      "cosine_similarity": -0.0395,
+      "match_score": 3.5
+    },
+    {
+      "item": {
+        "item_id": "sample_coffee_2view",
+        "title": "Bộ 2 ảnh: Tách cà phê espresso",
+        "created_at": "2026-12-15T15:58:53.864108+00:00",
+        "index_source": "restored",
+        "restored_rel": "restored.png",
+        "depth_effect_rel": "depth_effect.png",
+        "metadata": {
+          "sample_id": "coffee_2view",
+          "seeded_sample": "coffee_2view",
+          "restoration_source": "deep",
+          "pipeline_version": 2,
+          "source_credit": "Rachel Michetti, CC0 Public Domain (via scikit-image.data.coffee)",
+          "suggested_queries": [
+            "tách cà phê espresso đặt trên đĩa",
+            "a cup of coffee on a saucer"
+          ],
+          "alignment_status": "accepted",
+          "depth_params": {
+            "blur_strength": 16.0,
+            "focus_threshold": 0.5,
+            "feather_width": 0.18,
+            "bg_desaturate": 0.15
+          }
+        },
+        "restored_url": "/media/archive/sample_coffee_2view/restored.png",
+        "depth_effect_url": "/media/archive/sample_coffee_2view/depth_effect.png"
+      },
+      "cosine_similarity": -0.0466,
+      "match_score": 1.1
+    }
+  ]
+}

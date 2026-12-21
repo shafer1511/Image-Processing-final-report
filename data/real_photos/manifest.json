@@ -1,0 +1,83 @@
+{
+  "version": "1.0",
+  "usage_note": "Nhóm 204 cung cấp 7 ảnh, xoay theo EXIF và lưu PNG ở kích thước xử lý. Mỗi cặp truy vấn theo thứ tự tiếng Việt, tiếng Anh.",
+  "scenes": [
+    {
+      "id": "desk_3view",
+      "title": "Bàn học",
+      "description": "Ba góc nhìn trái, giữa và phải. Ảnh số 2 làm mốc căn chỉnh.",
+      "category": "multi_view",
+      "views": [
+        "desk_3view/bottle_laptop01.png",
+        "desk_3view/bottle_laptop02.png",
+        "desk_3view/bottle_laptop03.png"
+      ],
+      "clean_gt": null,
+      "expected_alignment": "accepted",
+      "suggested_queries": [
+        "máy tính xách tay và các chai nước trên bàn gỗ",
+        "a laptop and water bottles on a wooden table"
+      ]
+    },
+    {
+      "id": "subject_depth_1view",
+      "title": "Phòng họp",
+      "description": "Dãy ghế quanh bàn dài dẫn về phía cuối phòng.",
+      "category": "single_image",
+      "views": [
+        "subject_depth_1view/meeting_room.png"
+      ],
+      "clean_gt": null,
+      "expected_alignment": "single_passthrough",
+      "suggested_queries": [
+        "phòng họp có bàn dài và nhiều ghế đen",
+        "a meeting room with a long table and black chairs"
+      ]
+    },
+    {
+      "id": "window_1view",
+      "title": "Khung cửa sổ",
+      "description": "Khung cửa ở gần, nhà và bầu trời ở xa.",
+      "category": "single_image",
+      "views": [
+        "window_1view/sunset_window.png"
+      ],
+      "clean_gt": null,
+      "expected_alignment": "single_passthrough",
+      "suggested_queries": [
+        "nhìn qua cửa sổ thấy các tòa nhà lúc hoàng hôn",
+        "buildings at sunset seen through a window"
+      ]
+    },
+    {
+      "id": "outdoor_1view",
+      "title": "Cầu qua sông",
+      "description": "Ánh đèn trên cầu và vùng phản chiếu trên mặt nước.",
+      "category": "single_image",
+      "views": [
+        "outdoor_1view/bridge_reflection.png"
+      ],
+      "clean_gt": null,
+      "expected_alignment": "single_passthrough",
+      "suggested_queries": [
+        "cây cầu sáng đèn phản chiếu trên sông vào ban đêm",
+        "a brightly lit bridge reflected in the river at night"
+      ]
+    },
+    {
+      "id": "lowlight_1view",
+      "title": "Đèn đỏ",
+      "description": "Đèn giao thông, vạch qua đường và ánh sáng loang trên mặt đường ướt.",
+      "category": "single_image",
+      "views": [
+        "lowlight_1view/red_light_wet_road.png"
+      ],
+      "clean_gt": null,
+      "expected_alignment": "single_passthrough",
+      "suggested_queries": [
+        "đèn giao thông màu đỏ trên đường ướt ban đêm",
+        "a red traffic light over a wet road at night"
+      ]
+    }
+  ]
+}

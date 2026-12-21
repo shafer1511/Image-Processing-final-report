@@ -1,0 +1,42 @@
+{
+  "session_id": "6cf8606ec781",
+  "source_label": "Tình huống lỗi: 2 ảnh khác cảnh (Mèo + Tên lửa)",
+  "status": "rejected",
+  "reason": "Cặp ảnh #2→#1 chỉ có 3 cặp điểm sau lọc tỷ lệ Lowe (cần tối thiểu 12). Bạn có thể chọn tiếp tục Bước 2 chỉ với ảnh tham chiếu (#1).",
+  "reference_index": 0,
+  "stats": {
+    "keypoints_per_image": [
+      1223,
+      342
+    ],
+    "raw_matches": 342,
+    "filtered_matches": 3,
+    "inliers": 0,
+    "inlier_ratio": 0.0,
+    "overlap_ratio": 0.0,
+    "detector": "SIFT",
+    "pairs": [
+      {
+        "pair": "2->1",
+        "raw": 342,
+        "filtered": 3,
+        "inliers": 0,
+        "inlier_ratio": 0.0,
+        "overlap": 0.0
+      }
+    ]
+  },
+  "input_urls": [
+    "/media/sessions/6cf8606ec781/step1_input_1.png",
+    "/media/sessions/6cf8606ec781/step1_input_2.png"
+  ],
+  "reference_image_url": "/media/sessions/6cf8606ec781/step1_reference.png",
+  "merged_image_url": null,
+  "visuals": {
+    "raw_matches": "/media/sessions/6cf8606ec781/step1_raw_matches.png",
+    "filtered_matches": "/media/sessions/6cf8606ec781/step1_filtered_matches.png",
+    "inliers": "/media/sessions/6cf8606ec781/step1_inliers.png"
+  },
+  "has_clean_gt": false,
+  "ready_for_restore": false
+}
