@@ -20,7 +20,7 @@ from studio.config import (
 )
 from studio.depth_effects import apply_depth_effect, estimate_depth
 from studio.image_io import crop_roi, load_rgb_image, save_rgb_image
-from studio.restoration import restore_image
+from studio.restoration import compare_baseline, restore_image
 from studio.semantic_archive import EmbedderProtocol, SemanticArchive, SiglipEmbedder
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -406,21 +406,16 @@ def evaluate_real_photos(
             synthetic_noise_sigma=synthetic_sigma,
             valid_pixels=valid_pixels,
         )
-        res_secondary = restore_image(
-            step2_input,
-            clean_gt=clean_gt_img,
-            baseline_method=secondary_baseline,
-            baseline_strength=baseline_strength,
-            synthetic_noise_sigma=synthetic_sigma,
-            valid_pixels=valid_pixels,
+        secondary_image, secondary_metrics, _ = compare_baseline(
+            res_primary, secondary_baseline, baseline_strength
         )
         step2_ms = round((time.perf_counter() - t2) * 1000.0, 2)
 
         # NEVER substitute clean_gt for the restored image.
         restored_img = res_primary.deep_image.copy()
 
-        nlm_img = res_primary.baseline_image if primary_baseline == "nlm" else res_secondary.baseline_image
-        bilateral_img = res_primary.baseline_image if primary_baseline == "bilateral" else res_secondary.baseline_image
+        nlm_img = res_primary.baseline_image if primary_baseline == "nlm" else secondary_image
+        bilateral_img = res_primary.baseline_image if primary_baseline == "bilateral" else secondary_image
 
         save_rgb_image(res_primary.degraded_image, scene_out / "step2_degraded.png")
         save_rgb_image(res_primary.baseline_image, scene_out / "step2_baseline.png")
@@ -441,22 +436,12 @@ def evaluate_real_photos(
         combined_metrics: dict[str, dict[str, float]] | None = None
         deltas: dict[str, dict[str, float]] | None = None
         if res_primary.metrics is not None:
-            nlm_m = (
-                res_primary.metrics["baseline"]
-                if primary_baseline == "nlm"
-                else (res_secondary.metrics["baseline"] if res_secondary.metrics is not None else None)
-            )
-            bilat_m = (
-                res_primary.metrics["baseline"]
-                if primary_baseline == "bilateral"
-                else (res_secondary.metrics["baseline"] if res_secondary.metrics is not None else None)
-            )
             deg_m = res_primary.metrics["degraded"]
             deep_m = res_primary.metrics["deep"]
             combined_metrics = {
                 "degraded": deg_m,
-                "bilateral": bilat_m if bilat_m is not None else deg_m,
-                "nlm": nlm_m if nlm_m is not None else deg_m,
+                primary_baseline: res_primary.metrics["baseline"],
+                secondary_baseline: secondary_metrics,
                 "deep": deep_m,
             }
             deltas = {

@@ -23,7 +23,7 @@ from studio.config import (
 )
 from studio.depth_effects import _load_depth_model, apply_depth_effect, estimate_depth
 from studio.image_io import load_rgb_image, resize_max_dim
-from studio.restoration import _denoise_baseline, _denoise_dncnn, _load_dncnn, restore_image
+from studio.restoration import _load_dncnn, compare_baseline, restore_image
 from studio.semantic_archive import SemanticArchive, SiglipEmbedder
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -205,33 +205,17 @@ def _run_part_a_samples(
         nlm_call_ms = round((time.perf_counter() - t_nlm_call) * 1000.0, 2)
 
         t_bilat_call = time.perf_counter()
-        res_bilat = restore_image(
-            alignment.merged_image,
-            clean_gt=clean_gt,
-            baseline_method="bilateral",
-            baseline_strength=10.0,
-            valid_pixels=alignment.valid_pixels,
-        )
+        _, bilat_m, bilateral_ms = compare_baseline(res_nlm, "bilateral", 10.0)
         bilat_call_ms = round((time.perf_counter() - t_bilat_call) * 1000.0, 2)
 
-        if res_nlm.metrics is None or res_bilat.metrics is None:
+        if res_nlm.metrics is None or bilat_m is None:
             raise RuntimeError(f"Expected PSNR/SSIM metrics for sample '{sid}' with clean_gt.")
 
-        # Measure isolated per-method runtimes on the exact degraded image
-        t_b = time.perf_counter()
-        _denoise_baseline(res_nlm.degraded_image, method="bilateral", strength=10.0)
-        bilateral_ms = round((time.perf_counter() - t_b) * 1000.0, 2)
-
-        t_n = time.perf_counter()
-        _denoise_baseline(res_nlm.degraded_image, method="nlm", strength=10.0)
-        nlm_ms = round((time.perf_counter() - t_n) * 1000.0, 2)
-
-        t_d = time.perf_counter()
-        _denoise_dncnn(res_nlm.degraded_image)
-        deep_ms = round((time.perf_counter() - t_d) * 1000.0, 2)
-
+        # Each filter is timed on its single pass over the same degraded image.
+        bilateral_ms = round(bilateral_ms, 2)
+        nlm_ms = round(res_nlm.baseline_ms, 2)
+        deep_ms = round(res_nlm.deep_ms, 2)
         deg_m = res_nlm.metrics["degraded"]
-        bilat_m = res_bilat.metrics["baseline"]
         nlm_m = res_nlm.metrics["baseline"]
         deep_m = res_nlm.metrics["deep"]
 

@@ -45,6 +45,31 @@ def test_gt_rejects_unrelated_and_preserves_black_pixels(monkeypatch):
     assert other.metrics is None and other.error_maps is None and other.clean_aligned is None
 
 
+def test_equal_size_does_not_imply_valid_gt(monkeypatch, unrelated_views):
+    import cv2
+    monkeypatch.setattr(restoration, "_denoise_dncnn", lambda image: image.copy())
+    image, other = unrelated_views
+    wrong = cv2.resize(other, image.shape[1::-1])
+    result = restoration.restore_image(image, clean_gt=wrong)
+    assert result.metrics is None and result.error_maps is None
+
+
+def test_second_filter_reuses_noisy_input_and_single_inference(monkeypatch):
+    calls = []
+    def count(image):
+        calls.append(image)
+        return image.copy()
+    monkeypatch.setattr(restoration, "_denoise_dncnn", count)
+    image = np.full((64, 64, 3), 128, np.uint8)
+    result = restoration.restore_image(image, synthetic_noise_sigma=20)
+    other, scores, _ = restoration.compare_baseline(result, "bilateral", 10)
+    assert len(calls) == 1
+    assert "σ = 20" in result.gt_alignment_note
+    assert np.array_equal(result.clean_aligned, image)
+    assert not np.array_equal(image, result.degraded_image)
+    assert scores == restoration._compute_metrics(other, image, result.metric_mask)
+
+
 def test_add_failure_preserves_disk_and_existing_id(tmp_path, fake_embedder, monkeypatch):
     archive = SemanticArchive(tmp_path / "archive", fake_embedder)
     image = np.full((32, 32, 3), 128, np.uint8)

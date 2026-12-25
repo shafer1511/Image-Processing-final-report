@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from time import perf_counter
 from typing import Any
 
 import cv2
@@ -82,6 +83,9 @@ class RestorationResult:
     metrics: dict[str, dict[str, float]] | None
     clean_aligned: np.ndarray | None
     gt_alignment_note: str
+    metric_mask: np.ndarray | None
+    baseline_ms: float
+    deep_ms: float
 
 
 def pick_default_roi(image: np.ndarray) -> tuple[int, int, int, int]:
@@ -166,12 +170,26 @@ def _denoise_dncnn(image: np.ndarray) -> np.ndarray:
         return _run_on("cpu")
 
 
+def _same_content(target: np.ndarray, clean: np.ndarray, valid: np.ndarray) -> bool:
+    """Compare low-frequency content, allowing noise but not an unrelated GT."""
+    if not valid.any():
+        return False
+    a, b = (cv2.GaussianBlur(img, (0, 0), 2)[valid].astype(np.float32) for img in (target, clean))
+    mae = float(np.abs(a - b).mean())
+    if mae < 6:
+        return True
+    a -= a.mean(axis=0)
+    b -= b.mean(axis=0)
+    norm = np.sqrt(np.sum(a * a) * np.sum(b * b))
+    return mae < 35 and float(np.sum(a * b)) > .80 * norm
+
+
 def _align_clean_gt(target_img: np.ndarray, clean_gt: np.ndarray, valid_pixels: np.ndarray | None = None) -> tuple[np.ndarray | None, np.ndarray, str]:
-    """Align clean_gt into target_img coordinates if dimensions differ (e.g., after stitching)."""
+    """Validate the same-size case too, then try geometric registration if needed."""
     th, tw = target_img.shape[:2]
     target_valid = np.ones((th, tw), dtype=bool) if valid_pixels is None else valid_pixels.astype(bool)
-    if clean_gt.shape[:2] == (th, tw):
-        return clean_gt.copy(), target_valid, "Ảnh sạch cùng kích thước được giả định đã đồng tọa độ với đầu vào."
+    if clean_gt.shape[:2] == (th, tw) and _same_content(target_img, clean_gt, target_valid):
+        return clean_gt.copy(), target_valid, "Ảnh đối chiếu cùng kích thước và có nội dung tương đồng."
 
     sift = cv2.SIFT_create(nfeatures=2500)
     kp_gt, des_gt = sift.detectAndCompute(cv2.cvtColor(clean_gt, cv2.COLOR_RGB2GRAY), None)
@@ -197,7 +215,8 @@ def _align_clean_gt(target_img: np.ndarray, clean_gt: np.ndarray, valid_pixels: 
                 valid_u8 = ((gt_mask > 0) & target_valid).astype(np.uint8) * 255
                 valid_u8 = cv2.erode(valid_u8, np.ones((5, 5), dtype=np.uint8), iterations=1)
                 valid = valid_u8 > 0
-                if int(np.count_nonzero(valid)) >= max(256, int(0.1 * th * tw)):
+                if (int(np.count_nonzero(valid)) >= max(256, int(0.1 * th * tw))
+                        and _same_content(target_img, warped_gt, valid)):
                     return (
                         warped_gt,
                         valid,
@@ -249,6 +268,7 @@ def restore_image(
 ) -> RestorationResult:
     """Compare degraded input vs. classical baseline vs. pretrained 20-layer Color Blind DnCNN."""
     degraded = image.copy()
+    synthetic_gt = synthetic_noise_sigma > 0 and clean_gt is None
     if synthetic_noise_sigma > 0.0:
         sigma = float(np.clip(synthetic_noise_sigma, 1.0, 60.0))
         if clean_gt is None:
@@ -257,17 +277,28 @@ def restore_image(
         noisy = image.astype(np.float32) + rng.normal(0.0, sigma, size=image.shape).astype(np.float32)
         degraded = np.clip(np.round(noisy), 0, 255).astype(np.uint8)
 
+    start = perf_counter()
     baseline = _denoise_baseline(degraded, method=baseline_method, strength=baseline_strength)
+    baseline_ms = (perf_counter() - start) * 1000
+    start = perf_counter()
     deep = _denoise_dncnn(degraded)
+    deep_ms = (perf_counter() - start) * 1000
 
     clean_aligned: np.ndarray | None = None
     error_maps: dict[str, np.ndarray] | None = None
     metrics: dict[str, dict[str, float]] | None = None
     gt_note = "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết."
 
-    if clean_gt is not None:
-        clean_aligned, valid_mask, gt_note = _align_clean_gt(degraded, clean_gt, valid_pixels)
-    if clean_aligned is not None and np.any(valid_mask):
+    valid_mask = None
+    if synthetic_gt:
+        clean_aligned = clean_gt
+        valid_mask = np.ones(image.shape[:2], bool) if valid_pixels is None else valid_pixels.astype(bool)
+        gt_note = "Đối chiếu với chính ảnh đầu vào trước khi thêm nhiễu giả lập."
+    elif clean_gt is not None:
+        clean_aligned, valid_mask, gt_note = _align_clean_gt(image, clean_gt, valid_pixels)
+    if synthetic_noise_sigma > 0:
+        gt_note = f"Đã thêm nhiễu giả lập σ = {sigma:g}. {gt_note}"
+    if clean_aligned is not None and valid_mask is not None and np.any(valid_mask):
         metrics = {
             "degraded": _compute_metrics(degraded, clean_aligned, valid_mask),
             "baseline": _compute_metrics(baseline, clean_aligned, valid_mask),
@@ -293,4 +324,18 @@ def restore_image(
         metrics=metrics,
         clean_aligned=clean_aligned,
         gt_alignment_note=gt_note,
+        metric_mask=valid_mask,
+        baseline_ms=baseline_ms,
+        deep_ms=deep_ms,
     )
+
+
+def compare_baseline(result: RestorationResult, method: str, strength: float):
+    """Evaluate another classical filter on the identical input, GT and valid region."""
+    start = perf_counter()
+    image = _denoise_baseline(result.degraded_image, method=method, strength=strength)
+    elapsed_ms = (perf_counter() - start) * 1000
+    scores = None
+    if result.metrics is not None:
+        scores = _compute_metrics(image, result.clean_aligned, result.metric_mask)
+    return image, scores, elapsed_ms
