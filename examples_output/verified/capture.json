@@ -1,5 +1,5 @@
 {
-  "session_item_id": "20267d7843c2",
+  "session_item_id": "78e45c77ed17",
   "models": {
     "restoration_baseline": "OpenCV Non-Local Means / Bilateral Filter",
     "restoration_deep": "DnCNN Color Blind (20 layers, cszn/KAIR)",

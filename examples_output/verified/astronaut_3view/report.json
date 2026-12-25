@@ -1,7 +1,12 @@
 {
-  "session_id": "bd83b16e3d2f",
+  "session_id": "316c9bcbd770",
   "source_label": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
   "step1_alignment": {
+    "params": {
+      "detector": "sift",
+      "ratio_thresh": 0.75,
+      "ransac_thresh": 4.0
+    },
     "status": "accepted",
     "reason": "Căn chỉnh và ghép thành công 3 ảnh quanh ảnh tham chiếu #2 (886 cặp inlier, tỷ lệ giữ lại 92.7%, vùng chồng lấp tối thiểu 79.2%).",
     "stats": {
@@ -33,12 +38,15 @@
           "inlier_ratio": 0.937,
           "overlap": 0.792
         }
-      ]
+      ],
+      "projection": "homography"
     },
     "used_reference_fallback": false
   },
   "step2_restoration": {
     "baseline_method": "nlm",
+    "baseline_strength": 10.0,
+    "synthetic_noise_sigma": 0.0,
     "roi": [
       194,
       394,

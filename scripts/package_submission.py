@@ -66,6 +66,8 @@ REQUIRED_BUNDLE_FILES = {
     "docs/slides.pdf",
     "docs/demo.mp4",
     "studio/app.py",
+    "studio/alignment.py",
+    "studio/panorama.py",
     "static/index.html",
     "data/samples/manifest.json",
     *REAL_INPUTS,

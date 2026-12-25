@@ -1,5 +1,5 @@
 {
-  "session_id": "bd83b16e3d2f",
+  "session_id": "316c9bcbd770",
   "baseline_method": "nlm",
   "image_size": [
     741,
@@ -11,20 +11,20 @@
     160,
     160
   ],
-  "degraded_url": "/media/sessions/bd83b16e3d2f/step2_degraded.png?v=1797350322318",
-  "baseline_url": "/media/sessions/bd83b16e3d2f/step2_baseline.png?v=1797350322318",
-  "deep_url": "/media/sessions/bd83b16e3d2f/step2_deep.png?v=1797350322318",
-  "clean_aligned_url": "/media/sessions/bd83b16e3d2f/step2_clean_aligned.png?v=1797350322318",
+  "degraded_url": "/media/sessions/316c9bcbd770/step2_degraded.png?v=1798210628423",
+  "baseline_url": "/media/sessions/316c9bcbd770/step2_baseline.png?v=1798210628423",
+  "deep_url": "/media/sessions/316c9bcbd770/step2_deep.png?v=1798210628423",
+  "clean_aligned_url": "/media/sessions/316c9bcbd770/step2_clean_aligned.png?v=1798210628423",
   "crops": {
-    "degraded_crop": "/media/sessions/bd83b16e3d2f/step2_degraded_crop.png?v=1797350322157",
-    "baseline_crop": "/media/sessions/bd83b16e3d2f/step2_baseline_crop.png?v=1797350322160",
-    "deep_crop": "/media/sessions/bd83b16e3d2f/step2_deep_crop.png?v=1797350322161",
-    "clean_crop": "/media/sessions/bd83b16e3d2f/step2_clean_crop.png?v=1797350322164"
+    "degraded_crop": "/media/sessions/316c9bcbd770/step2_degraded_crop.png?v=1798210628179",
+    "baseline_crop": "/media/sessions/316c9bcbd770/step2_baseline_crop.png?v=1798210628185",
+    "deep_crop": "/media/sessions/316c9bcbd770/step2_deep_crop.png?v=1798210628188",
+    "clean_crop": "/media/sessions/316c9bcbd770/step2_clean_crop.png?v=1798210628191"
   },
   "error_maps": {
-    "degraded_err": "/media/sessions/bd83b16e3d2f/step2_degraded_err.png?v=1797350322203",
-    "baseline_err": "/media/sessions/bd83b16e3d2f/step2_baseline_err.png?v=1797350322241",
-    "deep_err": "/media/sessions/bd83b16e3d2f/step2_deep_err.png?v=1797350322274"
+    "degraded_err": "/media/sessions/316c9bcbd770/step2_degraded_err.png?v=1798210628253",
+    "baseline_err": "/media/sessions/316c9bcbd770/step2_baseline_err.png?v=1798210628311",
+    "deep_err": "/media/sessions/316c9bcbd770/step2_deep_err.png?v=1798210628364"
   },
   "metrics": {
     "degraded": {

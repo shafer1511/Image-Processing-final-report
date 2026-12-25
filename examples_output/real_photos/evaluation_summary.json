@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T16:38:06.962241+00:00",
+  "generated_at": "2026-12-25T14:56:32.268030+00:00",
   "device": {
     "device": "cpu",
     "name": "CPU (Fallback)",
@@ -33,7 +33,7 @@
       "output_dir": "examples_output/real_photos/desk_3view",
       "step1_alignment": {
         "status": "accepted",
-        "reason": "Căn chỉnh và ghép thành công 3 ảnh quanh ảnh tham chiếu #2 (140 cặp inlier, tỷ lệ giữ lại 48.1%, vùng chồng lấp tối thiểu 50.3%).",
+        "reason": "Ghép ngang 3 ảnh quanh ảnh #2, giữ tỉ lệ gốc và tự cắt viền. RANSAC xác nhận 140 cặp inlier. Phát hiện nguy cơ méo phối cảnh hoặc thị sai, hãy kiểm tra đường nối giữa các vật gần và xa.",
         "reference_index": 1,
         "used_reference_fallback": false,
         "stats": {
@@ -65,9 +65,28 @@
               "inlier_ratio": 0.528,
               "overlap": 0.516
             }
+          ],
+          "projection": "translation_seam",
+          "offsets": [
+            {
+              "dx": -339,
+              "dy": 11,
+              "support": 61,
+              "layers": 2
+            },
+            {
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "dx": 420,
+              "dy": -19,
+              "support": 40,
+              "layers": 2
+            }
           ]
         },
-        "runtime_ms": 1171.65
+        "runtime_ms": 427.81
       },
       "step2_restoration": {
         "primary_baseline": "nlm",
@@ -75,19 +94,19 @@
         "synthetic_sigma": 0.0,
         "restored_source": "deep",
         "image_size": [
-          2031,
-          935
+          1479,
+          510
         ],
         "roi": [
-          826,
-          165,
+          1078,
+          114,
           160,
           160
         ],
         "metrics": null,
         "improvements": null,
         "gt_alignment_note": "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết.",
-        "runtime_ms": 23387.18
+        "runtime_ms": 4563.28
       },
       "step3_depth": {
         "source": "deep",
@@ -99,13 +118,13 @@
           "invert_focus": false,
           "bg_desaturate": 0.15
         },
-        "focus_fraction": 0.5370942898443115,
-        "depth_estimate_ms": 11606.51,
-        "depth_effect_ms": 365.98,
-        "total_ms": 11972.49
+        "focus_fraction": 0.4215792334513251,
+        "depth_estimate_ms": 28840.83,
+        "depth_effect_ms": 299.27,
+        "total_ms": 29140.1
       },
       "archived_item_id": "real_desk_3view",
-      "archive_add_ms": 3677.57
+      "archive_add_ms": 5902.94
     },
     {
       "scene_id": "subject_depth_1view",
@@ -128,7 +147,7 @@
           "overlap_ratio": 1.0,
           "detector": "sift"
         },
-        "runtime_ms": 2.72
+        "runtime_ms": 3.44
       },
       "step2_restoration": {
         "primary_baseline": "nlm",
@@ -148,7 +167,7 @@
         "metrics": null,
         "improvements": null,
         "gt_alignment_note": "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết.",
-        "runtime_ms": 15192.75
+        "runtime_ms": 7094.16
       },
       "step3_depth": {
         "source": "deep",
@@ -161,12 +180,12 @@
           "bg_desaturate": 0.15
         },
         "focus_fraction": 0.05573486328125,
-        "depth_estimate_ms": 958.15,
-        "depth_effect_ms": 269.35,
-        "total_ms": 1227.5
+        "depth_estimate_ms": 998.01,
+        "depth_effect_ms": 285.45,
+        "total_ms": 1283.46
       },
       "archived_item_id": "real_subject_depth_1view",
-      "archive_add_ms": 846.97
+      "archive_add_ms": 715.54
     },
     {
       "scene_id": "window_1view",
@@ -189,7 +208,7 @@
           "overlap_ratio": 1.0,
           "detector": "sift"
         },
-        "runtime_ms": 1.94
+        "runtime_ms": 1.6
       },
       "step2_restoration": {
         "primary_baseline": "nlm",
@@ -209,7 +228,7 @@
         "metrics": null,
         "improvements": null,
         "gt_alignment_note": "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết.",
-        "runtime_ms": 14863.67
+        "runtime_ms": 6637.07
       },
       "step3_depth": {
         "source": "deep",
@@ -222,12 +241,12 @@
           "bg_desaturate": 0.15
         },
         "focus_fraction": 0.3628955078125,
-        "depth_estimate_ms": 1005.92,
-        "depth_effect_ms": 289.64,
-        "total_ms": 1295.56
+        "depth_estimate_ms": 777.29,
+        "depth_effect_ms": 220.14,
+        "total_ms": 997.43
       },
       "archived_item_id": "real_window_1view",
-      "archive_add_ms": 1038.4
+      "archive_add_ms": 715.56
     },
     {
       "scene_id": "outdoor_1view",
@@ -250,7 +269,7 @@
           "overlap_ratio": 1.0,
           "detector": "sift"
         },
-        "runtime_ms": 2.95
+        "runtime_ms": 1.79
       },
       "step2_restoration": {
         "primary_baseline": "nlm",
@@ -270,7 +289,7 @@
         "metrics": null,
         "improvements": null,
         "gt_alignment_note": "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết.",
-        "runtime_ms": 14194.8
+        "runtime_ms": 6746.7
       },
       "step3_depth": {
         "source": "deep",
@@ -283,12 +302,12 @@
           "bg_desaturate": 0.15
         },
         "focus_fraction": 0.15867268880208332,
-        "depth_estimate_ms": 944.96,
-        "depth_effect_ms": 240.84,
-        "total_ms": 1185.8
+        "depth_estimate_ms": 867.45,
+        "depth_effect_ms": 202.84,
+        "total_ms": 1070.29
       },
       "archived_item_id": "real_outdoor_1view",
-      "archive_add_ms": 797.13
+      "archive_add_ms": 583.11
     },
     {
       "scene_id": "lowlight_1view",
@@ -311,7 +330,7 @@
           "overlap_ratio": 1.0,
           "detector": "sift"
         },
-        "runtime_ms": 2.22
+        "runtime_ms": 1.66
       },
       "step2_restoration": {
         "primary_baseline": "nlm",
@@ -331,7 +350,7 @@
         "metrics": null,
         "improvements": null,
         "gt_alignment_note": "Không có ảnh sạch đối chiếu — chỉ hiển thị so sánh trực quan và vùng zoom chi tiết.",
-        "runtime_ms": 14029.64
+        "runtime_ms": 6423.46
       },
       "step3_depth": {
         "source": "deep",
@@ -344,12 +363,12 @@
           "bg_desaturate": 0.15
         },
         "focus_fraction": 0.17415283203125,
-        "depth_estimate_ms": 987.36,
-        "depth_effect_ms": 247.86,
-        "total_ms": 1235.22
+        "depth_estimate_ms": 834.6,
+        "depth_effect_ms": 242.36,
+        "total_ms": 1076.96
       },
       "archived_item_id": "real_lowlight_1view",
-      "archive_add_ms": 787.44
+      "archive_add_ms": 698.89
     }
   ],
   "step4_archive": {
@@ -366,18 +385,18 @@
         "expected_item_id": "real_desk_3view",
         "top1_item_id": "real_desk_3view",
         "top1_scene_id": "desk_3view",
-        "top1_cosine": 0.1061,
-        "top1_match_score": 52.0,
+        "top1_cosine": 0.1224,
+        "top1_match_score": 57.5,
         "hit_top1": true,
-        "query_ms": 127.81,
+        "query_ms": 84.56,
         "hits": [
           {
             "rank": 1,
             "item_id": "real_desk_3view",
             "scene_id": "desk_3view",
             "title": "Bàn học",
-            "cosine_similarity": 0.1061,
-            "match_score": 52.0
+            "cosine_similarity": 0.1224,
+            "match_score": 57.5
           },
           {
             "rank": 2,
@@ -419,18 +438,18 @@
         "expected_item_id": "real_desk_3view",
         "top1_item_id": "real_desk_3view",
         "top1_scene_id": "desk_3view",
-        "top1_cosine": 0.1015,
-        "top1_match_score": 50.5,
+        "top1_cosine": 0.1054,
+        "top1_match_score": 51.8,
         "hit_top1": true,
-        "query_ms": 83.14,
+        "query_ms": 66.56,
         "hits": [
           {
             "rank": 1,
             "item_id": "real_desk_3view",
             "scene_id": "desk_3view",
             "title": "Bàn học",
-            "cosine_similarity": 0.1015,
-            "match_score": 50.5
+            "cosine_similarity": 0.1054,
+            "match_score": 51.8
           },
           {
             "rank": 2,
@@ -475,7 +494,7 @@
         "top1_cosine": 0.0856,
         "top1_match_score": 45.2,
         "hit_top1": true,
-        "query_ms": 75.91,
+        "query_ms": 59.41,
         "hits": [
           {
             "rank": 1,
@@ -490,8 +509,8 @@
             "item_id": "real_desk_3view",
             "scene_id": "desk_3view",
             "title": "Bàn học",
-            "cosine_similarity": 0.018,
-            "match_score": 22.7
+            "cosine_similarity": 0.0127,
+            "match_score": 20.9
           },
           {
             "rank": 3,
@@ -528,7 +547,7 @@
         "top1_cosine": 0.0895,
         "top1_match_score": 46.5,
         "hit_top1": true,
-        "query_ms": 78.69,
+        "query_ms": 59.08,
         "hits": [
           {
             "rank": 1,
@@ -540,19 +559,19 @@
           },
           {
             "rank": 2,
-            "item_id": "real_desk_3view",
-            "scene_id": "desk_3view",
-            "title": "Bàn học",
-            "cosine_similarity": -0.006,
-            "match_score": 14.7
-          },
-          {
-            "rank": 3,
             "item_id": "real_window_1view",
             "scene_id": "window_1view",
             "title": "Khung cửa sổ",
             "cosine_similarity": -0.0389,
             "match_score": 3.7
+          },
+          {
+            "rank": 3,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": -0.0558,
+            "match_score": 0.0
           },
           {
             "rank": 4,
@@ -581,7 +600,7 @@
         "top1_cosine": 0.1481,
         "top1_match_score": 66.0,
         "hit_top1": true,
-        "query_ms": 81.3,
+        "query_ms": 58.62,
         "hits": [
           {
             "rank": 1,
@@ -593,19 +612,19 @@
           },
           {
             "rank": 2,
-            "item_id": "real_desk_3view",
-            "scene_id": "desk_3view",
-            "title": "Bàn học",
-            "cosine_similarity": 0.0522,
-            "match_score": 34.1
-          },
-          {
-            "rank": 3,
             "item_id": "real_outdoor_1view",
             "scene_id": "outdoor_1view",
             "title": "Cầu qua sông",
             "cosine_similarity": 0.035,
             "match_score": 28.3
+          },
+          {
+            "rank": 3,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": 0.0331,
+            "match_score": 27.7
           },
           {
             "rank": 4,
@@ -634,7 +653,7 @@
         "top1_cosine": 0.1337,
         "top1_match_score": 61.2,
         "hit_top1": true,
-        "query_ms": 74.52,
+        "query_ms": 66.62,
         "hits": [
           {
             "rank": 1,
@@ -646,14 +665,6 @@
           },
           {
             "rank": 2,
-            "item_id": "real_desk_3view",
-            "scene_id": "desk_3view",
-            "title": "Bàn học",
-            "cosine_similarity": 0.0204,
-            "match_score": 23.5
-          },
-          {
-            "rank": 3,
             "item_id": "real_lowlight_1view",
             "scene_id": "lowlight_1view",
             "title": "Đèn đỏ",
@@ -661,7 +672,7 @@
             "match_score": 21.1
           },
           {
-            "rank": 4,
+            "rank": 3,
             "item_id": "real_outdoor_1view",
             "scene_id": "outdoor_1view",
             "title": "Cầu qua sông",
@@ -669,12 +680,20 @@
             "match_score": 14.6
           },
           {
-            "rank": 5,
+            "rank": 4,
             "item_id": "real_subject_depth_1view",
             "scene_id": "subject_depth_1view",
             "title": "Phòng họp",
             "cosine_similarity": -0.0314,
             "match_score": 6.2
+          },
+          {
+            "rank": 5,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": -0.0485,
+            "match_score": 0.5
           }
         ]
       },
@@ -687,7 +706,7 @@
         "top1_cosine": 0.1189,
         "top1_match_score": 56.3,
         "hit_top1": true,
-        "query_ms": 74.76,
+        "query_ms": 70.01,
         "hits": [
           {
             "rank": 1,
@@ -710,8 +729,8 @@
             "item_id": "real_desk_3view",
             "scene_id": "desk_3view",
             "title": "Bàn học",
-            "cosine_similarity": -0.0328,
-            "match_score": 5.7
+            "cosine_similarity": -0.02,
+            "match_score": 10.0
           },
           {
             "rank": 4,
@@ -740,7 +759,7 @@
         "top1_cosine": 0.1269,
         "top1_match_score": 59.0,
         "hit_top1": true,
-        "query_ms": 76.95,
+        "query_ms": 69.31,
         "hits": [
           {
             "rank": 1,
@@ -768,18 +787,18 @@
           },
           {
             "rank": 4,
-            "item_id": "real_desk_3view",
-            "scene_id": "desk_3view",
-            "title": "Bàn học",
-            "cosine_similarity": -0.0607,
-            "match_score": 0.0
-          },
-          {
-            "rank": 5,
             "item_id": "real_subject_depth_1view",
             "scene_id": "subject_depth_1view",
             "title": "Phòng họp",
             "cosine_similarity": -0.0704,
+            "match_score": 0.0
+          },
+          {
+            "rank": 5,
+            "item_id": "real_desk_3view",
+            "scene_id": "desk_3view",
+            "title": "Bàn học",
+            "cosine_similarity": -0.0799,
             "match_score": 0.0
           }
         ]
@@ -793,7 +812,7 @@
         "top1_cosine": 0.1269,
         "top1_match_score": 59.0,
         "hit_top1": true,
-        "query_ms": 80.92,
+        "query_ms": 64.34,
         "hits": [
           {
             "rank": 1,
@@ -816,8 +835,8 @@
             "item_id": "real_desk_3view",
             "scene_id": "desk_3view",
             "title": "Bàn học",
-            "cosine_similarity": -0.0116,
-            "match_score": 12.8
+            "cosine_similarity": -0.0098,
+            "match_score": 13.4
           },
           {
             "rank": 4,
@@ -846,7 +865,7 @@
         "top1_cosine": 0.1115,
         "top1_match_score": 53.8,
         "hit_top1": true,
-        "query_ms": 77.15,
+        "query_ms": 61.35,
         "hits": [
           {
             "rank": 1,
@@ -869,8 +888,8 @@
             "item_id": "real_desk_3view",
             "scene_id": "desk_3view",
             "title": "Bàn học",
-            "cosine_similarity": -0.0467,
-            "match_score": 1.1
+            "cosine_similarity": -0.0747,
+            "match_score": 0.0
           },
           {
             "rank": 4,

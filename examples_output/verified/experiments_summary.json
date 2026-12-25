@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T13:20:20.585182+00:00",
+  "generated_at": "2026-12-25T15:04:55.865607+00:00",
   "device": {
     "device": "cpu",
     "name": "CPU (Fallback)",
@@ -14,9 +14,9 @@
     "semantic": "google/siglip-base-patch16-256-multilingual"
   },
   "model_load_ms": {
-    "dncnn_ms": 58.72,
-    "depth_anything_ms": 9116.22,
-    "siglip_ms": 1561.29
+    "dncnn_ms": 16.79,
+    "depth_anything_ms": 5379.65,
+    "siglip_ms": 1244.88
   },
   "scene_count": 4,
   "scenes": [
@@ -63,7 +63,7 @@
             "overlap": 0.792
           }
         ],
-        "runtime_ms": 343.83
+        "runtime_ms": 271.07
       },
       "step2_restoration": {
         "baseline_strength": 10.0,
@@ -82,17 +82,17 @@
           "bilateral": {
             "psnr": 31.05,
             "ssim": 0.7987,
-            "runtime_ms": 11.48
+            "runtime_ms": 3.11
           },
           "nlm": {
             "psnr": 29.96,
             "ssim": 0.7823,
-            "runtime_ms": 465.93
+            "runtime_ms": 364.49
           },
           "deep": {
             "psnr": 32.54,
             "ssim": 0.8314,
-            "runtime_ms": 1733.92
+            "runtime_ms": 1587.72
           }
         },
         "improvements": {
@@ -110,8 +110,8 @@
           }
         },
         "restore_image_call_ms": {
-          "nlm_call_ms": 3215.75,
-          "bilateral_call_ms": 2711.14
+          "nlm_call_ms": 2673.71,
+          "bilateral_call_ms": 166.67
         }
       },
       "step3_depth": {
@@ -123,18 +123,18 @@
           "invert_focus": false,
           "bg_desaturate": 0.15
         },
-        "depth_estimate_ms": 669.53,
-        "depth_effect_ms": 101.97,
-        "total_ms": 771.5
+        "depth_estimate_ms": 507.11,
+        "depth_effect_ms": 89.46,
+        "total_ms": 596.57
       },
       "step4_semantic_encode": {
         "model_id": "google/siglip-base-patch16-256-multilingual",
         "embedding_dim": 768,
-        "siglip_encode_image_ms": 196.93,
-        "siglip_encode_depth_effect_ms": 157.21,
-        "siglip_encode_text_ms": 55.07
+        "siglip_encode_image_ms": 151.96,
+        "siglip_encode_depth_effect_ms": 139.78,
+        "siglip_encode_text_ms": 47.75
       },
-      "total_pipeline_ms": 3046.18
+      "total_pipeline_ms": 2607.32
     },
     {
       "scene_id": "coffee_2view",
@@ -170,7 +170,7 @@
             "overlap": 0.586
           }
         ],
-        "runtime_ms": 207.28
+        "runtime_ms": 182.15
       },
       "step2_restoration": {
         "baseline_strength": 10.0,
@@ -189,17 +189,17 @@
           "bilateral": {
             "psnr": 28.82,
             "ssim": 0.7692,
-            "runtime_ms": 3.77
+            "runtime_ms": 2.57
           },
           "nlm": {
             "psnr": 27.17,
             "ssim": 0.7012,
-            "runtime_ms": 503.37
+            "runtime_ms": 344.24
           },
           "deep": {
             "psnr": 30.02,
             "ssim": 0.8405,
-            "runtime_ms": 1880.85
+            "runtime_ms": 1384.81
           }
         },
         "improvements": {
@@ -217,8 +217,8 @@
           }
         },
         "restore_image_call_ms": {
-          "nlm_call_ms": 2767.08,
-          "bilateral_call_ms": 2299.33
+          "nlm_call_ms": 2438.91,
+          "bilateral_call_ms": 163.22
         }
       },
       "step3_depth": {
@@ -230,18 +230,18 @@
           "invert_focus": false,
           "bg_desaturate": 0.15
         },
-        "depth_estimate_ms": 1184.68,
-        "depth_effect_ms": 121.3,
-        "total_ms": 1305.98
+        "depth_estimate_ms": 665.38,
+        "depth_effect_ms": 103.57,
+        "total_ms": 768.95
       },
       "step4_semantic_encode": {
         "model_id": "google/siglip-base-patch16-256-multilingual",
         "embedding_dim": 768,
-        "siglip_encode_image_ms": 211.79,
-        "siglip_encode_depth_effect_ms": 255.4,
-        "siglip_encode_text_ms": 72.52
+        "siglip_encode_image_ms": 144.49,
+        "siglip_encode_depth_effect_ms": 148.85,
+        "siglip_encode_text_ms": 49.61
       },
-      "total_pipeline_ms": 3605.9
+      "total_pipeline_ms": 2480.4
     },
     {
       "scene_id": "rocket_single",
@@ -265,7 +265,7 @@
         "inlier_ratio": 1.0,
         "overlap_ratio": 1.0,
         "pairs": [],
-        "runtime_ms": 0.7
+        "runtime_ms": 1.13
       },
       "step2_restoration": {
         "baseline_strength": 10.0,
@@ -275,7 +275,7 @@
           160,
           142
         ],
-        "gt_alignment_note": "Ảnh sạch cùng kích thước được giả định đã đồng tọa độ với đầu vào.",
+        "gt_alignment_note": "Ảnh đối chiếu cùng kích thước và có nội dung tương đồng.",
         "versions": {
           "degraded": {
             "psnr": 20.46,
@@ -284,17 +284,17 @@
           "bilateral": {
             "psnr": 28.07,
             "ssim": 0.5628,
-            "runtime_ms": 4.29
+            "runtime_ms": 1.92
           },
           "nlm": {
             "psnr": 22.35,
             "ssim": 0.353,
-            "runtime_ms": 562.29
+            "runtime_ms": 335.23
           },
           "deep": {
             "psnr": 31.36,
             "ssim": 0.8949,
-            "runtime_ms": 2345.61
+            "runtime_ms": 884.18
           }
         },
         "improvements": {
@@ -312,8 +312,8 @@
           }
         },
         "restore_image_call_ms": {
-          "nlm_call_ms": 2274.95,
-          "bilateral_call_ms": 1664.15
+          "nlm_call_ms": 1603.38,
+          "bilateral_call_ms": 97.8
         }
       },
       "step3_depth": {
@@ -325,18 +325,18 @@
           "invert_focus": false,
           "bg_desaturate": 0.15
         },
-        "depth_estimate_ms": 864.95,
-        "depth_effect_ms": 76.95,
-        "total_ms": 941.9
+        "depth_estimate_ms": 258.56,
+        "depth_effect_ms": 58.41,
+        "total_ms": 316.97
       },
       "step4_semantic_encode": {
         "model_id": "google/siglip-base-patch16-256-multilingual",
         "embedding_dim": 768,
-        "siglip_encode_image_ms": 471.84,
-        "siglip_encode_depth_effect_ms": 260.89,
-        "siglip_encode_text_ms": 194.84
+        "siglip_encode_image_ms": 150.5,
+        "siglip_encode_depth_effect_ms": 146.97,
+        "siglip_encode_text_ms": 45.55
       },
-      "total_pipeline_ms": 3760.05
+      "total_pipeline_ms": 1352.78
     },
     {
       "scene_id": "cat_single",
@@ -360,7 +360,7 @@
         "inlier_ratio": 1.0,
         "overlap_ratio": 1.0,
         "pairs": [],
-        "runtime_ms": 0.6
+        "runtime_ms": 0.39
       },
       "step2_restoration": {
         "baseline_strength": 10.0,
@@ -370,7 +370,7 @@
           160,
           150
         ],
-        "gt_alignment_note": "Ảnh sạch cùng kích thước được giả định đã đồng tọa độ với đầu vào.",
+        "gt_alignment_note": "Ảnh đối chiếu cùng kích thước và có nội dung tương đồng.",
         "versions": {
           "degraded": {
             "psnr": 20.59,
@@ -379,17 +379,17 @@
           "bilateral": {
             "psnr": 28.75,
             "ssim": 0.6456,
-            "runtime_ms": 1.68
+            "runtime_ms": 2.44
           },
           "nlm": {
             "psnr": 28.73,
             "ssim": 0.7606,
-            "runtime_ms": 512.06
+            "runtime_ms": 381.84
           },
           "deep": {
             "psnr": 34.73,
             "ssim": 0.9115,
-            "runtime_ms": 1151.02
+            "runtime_ms": 1005.0
           }
         },
         "improvements": {
@@ -407,8 +407,8 @@
           }
         },
         "restore_image_call_ms": {
-          "nlm_call_ms": 2329.25,
-          "bilateral_call_ms": 1841.0
+          "nlm_call_ms": 1811.07,
+          "bilateral_call_ms": 119.32
         }
       },
       "step3_depth": {
@@ -420,18 +420,18 @@
           "invert_focus": false,
           "bg_desaturate": 0.15
         },
-        "depth_estimate_ms": 835.35,
-        "depth_effect_ms": 78.38,
-        "total_ms": 913.73
+        "depth_estimate_ms": 643.63,
+        "depth_effect_ms": 72.33,
+        "total_ms": 715.96
       },
       "step4_semantic_encode": {
         "model_id": "google/siglip-base-patch16-256-multilingual",
         "embedding_dim": 768,
-        "siglip_encode_image_ms": 189.76,
-        "siglip_encode_depth_effect_ms": 288.45,
-        "siglip_encode_text_ms": 89.05
+        "siglip_encode_image_ms": 137.7,
+        "siglip_encode_depth_effect_ms": 136.27,
+        "siglip_encode_text_ms": 51.02
       },
-      "total_pipeline_ms": 2255.11
+      "total_pipeline_ms": 1859.05
     }
   ],
   "averages": {
@@ -442,17 +442,17 @@
     "bilateral": {
       "mean_psnr": 29.17,
       "mean_ssim": 0.6941,
-      "mean_runtime_ms": 5.3
+      "mean_runtime_ms": 2.51
     },
     "nlm": {
       "mean_psnr": 27.05,
       "mean_ssim": 0.6493,
-      "mean_runtime_ms": 510.91
+      "mean_runtime_ms": 356.45
     },
     "deep": {
       "mean_psnr": 32.16,
       "mean_ssim": 0.8696,
-      "mean_runtime_ms": 1777.85
+      "mean_runtime_ms": 1215.43
     },
     "mean_improvements": {
       "deep_vs_degraded": {
@@ -469,16 +469,16 @@
       }
     },
     "mean_runtimes_ms": {
-      "step1_alignment": 138.1,
-      "step2_bilateral": 5.3,
-      "step2_nlm": 510.91,
-      "step2_deep": 1777.85,
-      "step3_depth_estimate": 888.63,
-      "step3_depth_effect": 94.65,
-      "step3_total": 983.28,
-      "step4_encode_image": 267.58,
-      "step4_encode_text": 102.87,
-      "total_pipeline_ms": 3166.81
+      "step1_alignment": 113.69,
+      "step2_bilateral": 2.51,
+      "step2_nlm": 356.45,
+      "step2_deep": 1215.43,
+      "step3_depth_estimate": 518.67,
+      "step3_depth_effect": 80.94,
+      "step3_total": 599.61,
+      "step4_encode_image": 146.16,
+      "step4_encode_text": 48.48,
+      "total_pipeline_ms": 2074.89
     }
   },
   "rejection_gate_check": {
@@ -490,6 +490,6 @@
     "inliers": 0,
     "inlier_ratio": 0.0,
     "overlap_ratio": 0.0,
-    "runtime_ms": 70.97
+    "runtime_ms": 62.88
   }
 }

@@ -233,7 +233,7 @@ def main() -> None:
             page.on("pageerror", lambda err: failures.append(str(err)))
 
             # Phase 1: Startup + empty archive export check
-            mark("[1/7] Khởi động Studio · Kiểm tra lỗi xuất kho rỗng (HTTP 422)")
+            mark("[1/8] Khởi động Studio · Kiểm tra lỗi xuất kho rỗng (HTTP 422)")
             page.goto(base_url)
             page.wait_for_load_state("networkidle")
             expect(page.locator("#pill-models")).to_contain_text("3/3")
@@ -244,7 +244,7 @@ def main() -> None:
             page.wait_for_timeout(1200)
 
             # Phase 2: One-click 4-step demo on astronaut_3view
-            mark("[2/7] Bước 1–4 Demo 1 lần bấm: Ghép 3 góc nhìn Phi hành gia → DnCNN → Depth → SigLIP")
+            mark("[2/8] Bước 1–4 Demo 1 lần bấm: Ghép 3 góc nhìn Phi hành gia → DnCNN → Depth → SigLIP")
             page.locator("#tab-step-1").click()
             page.locator("#btn-demo-astronaut").click()
             expect(page.locator("#demo-progress")).to_contain_text("Đã lưu cảnh", timeout=240000)
@@ -252,14 +252,14 @@ def main() -> None:
             page.wait_for_timeout(1000)
 
             # Phase 3: Step 2 restoration + synchronized ROI zoom
-            mark("[3/7] Bước 2: So sánh NLM vs DnCNN & soi vùng chi tiết ROI đồng bộ")
+            mark("[3/8] Bước 2: So sánh NLM vs DnCNN & soi vùng chi tiết ROI đồng bộ")
             page.locator("#tab-step-2").click()
             expect(page.locator("#crop-deep")).to_be_visible()
             snap(success / "ui_step2.png")
             page.wait_for_timeout(1300)
 
             # Phase 4: Step 3 real-time depth bokeh slider
-            mark("[4/7] Bước 3: Chỉnh cường độ làm mờ hậu cảnh Depth-Anything-V2 thời gian thực")
+            mark("[4/8] Bước 3: Chỉnh cường độ làm mờ hậu cảnh Depth-Anything-V2 thời gian thực")
             page.locator("#tab-step-3").click()
             expect(page.locator("#img-s3-effect")).to_be_visible()
             snap(success / "ui_step3.png")
@@ -271,7 +271,7 @@ def main() -> None:
             page.wait_for_timeout(1300)
 
             # Phase 5: Step 4 ZIP export + Multi-scene 4-scene import + VI/EN multilingual search
-            mark("[5/7] Bước 4: Nhập bộ sưu tập 4 cảnh & Tìm kiếm ngữ nghĩa Việt–Anh đa cảnh")
+            mark("[5/8] Bước 4: Nhập bộ sưu tập 4 cảnh & Tìm kiếm ngữ nghĩa Việt–Anh đa cảnh")
             page.locator("#tab-step-4").click()
             with page.expect_download() as download:
                 page.locator("#btn-export-archive").click()
@@ -338,7 +338,7 @@ def main() -> None:
             )
 
             # Phase 6: Error case — different scenes rejected -> reference recovery
-            mark("[6/7] Kiểm thử ca lỗi: 2 ảnh khác cảnh (Rejected) → Tiếp tục bằng ảnh tham chiếu")
+            mark("[6/8] Kiểm thử ca lỗi: 2 ảnh khác cảnh (Rejected) → Tiếp tục bằng ảnh tham chiếu")
             page.locator("#tab-step-1").click()
             page.locator('[data-sample-id="error_different_scenes"]').click()
             expect(page.locator("#step1-badge")).to_have_text("REJECTED")
@@ -351,7 +351,7 @@ def main() -> None:
             page.wait_for_timeout(1200)
 
             # Phase 7: Error cases — empty query (HTTP 422) & missing weights (HTTP 503 simulated)
-            mark("[7/7] Kiểm thử ca lỗi: Truy vấn trống (HTTP 422) & Thiếu weights (HTTP 503 mô phỏng)")
+            mark("[7/8] Kiểm thử ca lỗi: Truy vấn trống (HTTP 422) & Thiếu weights (HTTP 503 mô phỏng)")
             page.locator("#tab-step-4").click()
             page.locator("#search-query").fill("   ")
             page.locator("#btn-search").click()
@@ -382,6 +382,21 @@ def main() -> None:
             page.wait_for_timeout(1500)
             page.unroute("**/api/session/*/restore")
 
+            # Finish with the automatic panorama produced from the three actual phone photos.
+            mark("[8/8] Ba ảnh bàn học của nhóm · Giữ đúng tỉ lệ và tự chọn đường nối")
+            page.locator("#tab-step-1").click()
+            files = sorted((ROOT / "data/real_photos/desk_3view").glob("bottle_laptop*.png"))
+            assert len(files) == 3
+            page.locator("#input-files").set_input_files(files)
+            with page.expect_response("**/api/session/start") as started:
+                page.locator("#btn-run-step1").click()
+            desk = started.value.json()
+            assert desk["status"] == "accepted" and desk["stats"]["projection"] == "translation_seam"
+            expect(page.locator("#step1-main-img")).to_have_attribute("src", desk["merged_image_url"])
+            page.locator("#step1-main-img").evaluate("img => img.decode()")
+            page.locator("#step1-results").evaluate("el => el.scrollIntoView({block: 'center'})")
+            page.wait_for_timeout(4000)
+
             total_wall_sec = time.monotonic() - t0
             video = page.video
             context.close()
@@ -411,6 +426,7 @@ def main() -> None:
             "reference_recovery",
             "empty_query",
             "missing_model_simulated",
+            "automatic_desk_panorama",
         ],
         "multiscene_demo": multiscene_results,
         "subtitles": [{"time_sec": t, "text": txt} for t, txt in cues],

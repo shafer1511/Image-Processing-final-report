@@ -4,7 +4,7 @@
 
 | Thư mục | Tệp PNG | Kích thước | Nội dung kiểm tra |
 |---|---|---|---|
-| `desk_3view` | `bottle_laptop01`, `02`, `03` | 720 × 540 mỗi ảnh | Căn trái và phải theo ảnh giữa, quan sát bóng kép ở bàn phím |
+| `desk_3view` | `bottle_laptop01`, `02`, `03` | 720 × 540 mỗi ảnh | Căn trái và phải theo ảnh giữa, kiểm tra đường nối và chữ trên màn hình |
 | `subject_depth_1view` | `meeting_room` | 960 × 1280 | Ghế, bàn họp và vật cản gần máy |
 | `window_1view` | `sunset_window` | 960 × 1280 | Khung cửa và nhà phía xa |
 | `outdoor_1view` | `bridge_reflection` | 1280 × 960 | Dây cầu và ánh sáng trên mặt sông |
@@ -26,9 +26,9 @@ python -m scripts.desk_panorama
 
 Lệnh đánh giá dựng lại kho riêng ở `examples_output/real_photos/archive/`. Dùng `--output .demo_runtime/lan_moi` để lưu một lượt khác mà vẫn giữ kết quả trước. Các tệp [summary.md](../../examples_output/real_photos/summary.md) và [evaluation_summary.json](../../examples_output/real_photos/evaluation_summary.json) ghi thông số, thời gian, vùng chi tiết và thứ hạng. Bản nộp có các hình đã chọn cho báo cáo. Chạy lại lệnh để xuất toàn bộ ảnh trung gian.
 
-- Bước 1 dùng SIFT và RANSAC. Khung ghép 2031 × 935 px được chấp nhận với 140/291 inlier, chồng lấp tối thiểu 50,26%. Ảnh có bóng kép do thị sai. Bốn ảnh đơn đi thẳng đến bước phục hồi.
-- Bước 2 dùng cùng tọa độ ROI khi so ảnh đầu vào, Bilateral, NLM và DnCNN. Không thêm nhiễu, không có ảnh sạch nên `metrics` bằng `null`. Bộ đo chạy phục hồi hai lượt cho hai baseline, do đó thời gian bước này gồm cả hai lần suy luận DnCNN.
-- Bước 3 dùng DnCNN, mức mờ 16, ngưỡng 0,50 và độ rộng chuyển tiếp 0,18. `focus_fraction` là tỷ lệ pixel có mặt nạ mềm từ 0,5 trên toàn khung, gồm cả lề của ảnh ghép. Chỉ số này mô tả diện tích được giữ nét. Cần kiểm tra hình biên để biết mặt nạ có chọn đúng chủ thể hay không.
+- Bước 1 dùng SIFT và RANSAC. Khung ghép 1479 × 510 px được chấp nhận với 140/291 inlier, chồng lấp tối thiểu 50,26%. Sau kiểm tra hình học, thuật toán phát hiện nhiều lớp dịch chuyển và ghép ngang ở tỉ lệ gốc. Đường nối còn thấy nhẹ trên nền. Bốn ảnh đơn đi thẳng đến bước phục hồi.
+- Bước 2 dùng cùng tọa độ ROI khi so ảnh đầu vào, Bilateral, NLM và DnCNN. Không thêm nhiễu, không có ảnh sạch nên `metrics` bằng `null`. Hai bộ lọc cổ điển và DnCNN dùng cùng đầu vào. DnCNN chỉ chạy một lần cho mỗi cảnh.
+- Bước 3 dùng DnCNN, mức mờ 16, ngưỡng 0,50 và độ rộng chuyển tiếp 0,18. `focus_fraction` là tỷ lệ pixel có mặt nạ mềm từ 0,5 trên toàn khung. Chỉ số này mô tả diện tích được giữ nét. Cần kiểm tra hình biên để biết mặt nạ có chọn đúng chủ thể hay không.
 - Bước 4 lập chỉ mục từ `restored.png` của DnCNN. Nhập [collection.zip](../../examples_output/real_photos/collection.zip) vào kho trống để tìm trên đúng năm cảnh. Cả 5 câu tiếng Việt và 5 câu tiếng Anh có cảnh đích ở hạng 1. Bộ câu hỏi nhỏ, không dùng để suy rộng độ chính xác.
 
 Lệnh `scripts.desk_panorama` chỉ tạo [desk_manual.png](../../examples_output/real_photos/desk_manual.png) để so sánh với [kết quả tự động](../../examples_output/real_photos/desk_3view/step1_merged.png). Các điểm điều khiển chọn riêng cho ba ảnh này giúp đặt đường nối dọc viền laptop. Bản này cắt mép và có biến dạng cục bộ. Kết quả đánh giá, kho và demo tự động đều độc lập với bản ghép thủ công.

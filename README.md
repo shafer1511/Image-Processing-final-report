@@ -102,7 +102,17 @@ Riêng máy làm đồ án đã có môi trường `.venv-clean` từ `requireme
 3. **Hiệu ứng chiều sâu.** Chọn nguồn DnCNN hoặc baseline, sang Bước 3. Xem depth map, mặt nạ mềm, đường biên và ảnh hiệu ứng. Điều chỉnh cường độ mờ, ngưỡng giữ nét, độ rộng chuyển tiếp, giảm bão hòa nền hoặc đảo vùng nét. Chạy lại Bước 2 sẽ yêu cầu tạo lại Bước 3.
 4. **Lưu và tìm kiếm.** Sang Bước 4, đặt tên và lưu cảnh. Mặc định lập chỉ mục từ `restored.png`. Nhập câu tiếng Việt hoặc tiếng Anh, ví dụ `nữ phi hành gia mặc đồ bảo hộ màu cam` hoặc `portrait of an astronaut in an orange suit`. Danh sách xếp theo cosine. Điểm quy đổi 0–100 trên giao diện chỉ dùng để trình bày.
 
+### Khi ghép 2–3 ảnh
+
+- Chụp cùng cảnh, giữ mức zoom và xoay máy tại chỗ. Chừa khoảng nửa khung chung giữa hai ảnh liền nhau nếu có thể. Với 3 ảnh, kiểm tra dòng tên tệp trước khi chạy, ảnh giữa phải được đánh dấu **(mốc)**.
+- Web dùng SIFT hoặc ORB rồi kiểm tra Homography bằng RANSAC. Với cảnh phẳng, web bù sáng và trộn theo khoảng cách. Nếu các góc ngang cùng kích thước có nhiều lớp dịch chuyển hoặc biến dạng lớn và đủ điểm ủng hộ, web tự chọn **Ghép ngang**. Thuật toán giữ tỉ lệ gốc, tìm đường nối chi phí thấp, hòa trộn hai dải tần và cắt về các hàng có dữ liệu ở mọi ảnh. Nhánh này không dùng điểm chọn tay.
+- Bấm **Tải ảnh ghép** để lấy PNG ngay ở Bước 1. Tỷ lệ inlier và phần chồng lấp đo ở bước kiểm tra hình học. Luôn xem ảnh cuối ở kích thước thật, nhất là vùng có vật chuyển động hoặc vật rất gần máy.
+- Ở Bước 2, mỗi cảnh mới có σ = 0. Để trống ô ảnh sạch với ảnh chụp thông thường. Với một ảnh sạch, có thể thử σ = 20 để đánh giá khử nhiễu giả lập. Nếu dùng tệp đối chiếu, chọn các ảnh chính trước rồi chọn bản sạch tương ứng. Web kiểm tra nội dung và thử căn chỉnh trước khi tính điểm. Mở mục **So sánh ảnh đầu vào và DnCNN bằng thanh trượt** để xem cùng vị trí.
+- Máy chủ giữ tối đa 8 phiên xử lý trong một tiến trình. Khi có phiên mới, các phiên không dùng trong 60 phút và phiên ít dùng gần đây nhất vượt giới hạn sẽ được dọn. Xuất ZIP phiên hoặc lưu vào bộ sưu tập trước khi chuyển qua nhiều cảnh.
+
 ### Thử bảy ảnh thật của nhóm
+
+![Kết quả ghép ngang tự động từ ba ảnh bàn học](examples_output/real_photos/desk_3view/step1_merged.png)
 
 - Ở Bước 1, chọn ba PNG trong [desk_3view](data/real_photos/desk_3view/) để thử ghép bàn học. Bốn cảnh còn lại trong [manifest](data/real_photos/manifest.json) là ảnh đơn độc lập.
 - Để thử tìm kiếm ngay, vào **Bước 4 → Nhập bộ sưu tập**, chọn [collection.zip của năm cảnh thật](examples_output/real_photos/collection.zip). Nhập vào một kho trống nếu muốn đối chiếu đúng bảng số liệu năm cảnh.
@@ -154,7 +164,7 @@ models_cache/                 Tạo khi tải model, không đưa vào Git
 
 | Bước | Phương pháp | Đầu ra |
 |---|---|---|
-| 1 | SIFT/ORB, Lowe, RANSAC, kiểm tra homography, bù sáng và feather blending | Ảnh ghép, trạng thái, cặp điểm và mặt nạ hợp lệ |
+| 1 | SIFT/ORB, Lowe, RANSAC, kiểm tra homography, ghép phối cảnh hoặc ghép ngang tự chọn đường nối | Ảnh ghép, trạng thái, cặp điểm và mặt nạ hợp lệ |
 | 2 | Bilateral/NLM và Color Blind DnCNN | Ảnh đối chiếu, ROI, PSNR/SSIM khi có GT |
 | 3 | Depth Anything V2 Small và mặt nạ mềm | Độ sâu tương đối, biên và bokeh điều chỉnh được |
 | 4 | Multilingual SigLIP thống nhất cho ảnh/văn bản | Vector 768 chiều, tìm kiếm cosine Việt–Anh, export/import |
@@ -172,11 +182,11 @@ Kết quả ghi nhận trên **CPU, PyTorch 2.7.1+cpu**. Xem [verification.json]
 | Tái lập chỉ mục | Thứ hạng giữ nguyên sau cold rebuild, chênh lệch cosine tối đa 0,0. |
 | Bảy ảnh thật, năm cảnh | Ba ảnh bàn học ghép `accepted`, 140/291 inlier, overlap tối thiểu 50,26%. |
 | Tìm kiếm ảnh thật | Đúng hạng 1 ở 5/5 câu tiếng Việt và 5/5 câu tiếng Anh trong kho riêng. |
-| Kiểm thử ngày 20/12/2026 | Môi trường đầy đủ đạt 50 passed. Môi trường tối giản đạt 47 passed, 1 skipped vì thiếu Playwright. |
+| Kiểm thử sau khi cập nhật ghép ảnh | Môi trường đầy đủ đạt 57 passed. Môi trường tối giản đạt 53 passed, 1 skipped vì thiếu Playwright. |
 
 Ảnh bàn học dùng cạnh dài 720 px mỗi góc, bốn ảnh đơn dùng 1280 px. Bộ ảnh thật không có ảnh sạch nên PSNR/SSIM bằng `null`, dùng so sánh ROI để đánh giá. Ảnh đưa vào Bước 3–4 là đầu ra DnCNN.
 
-[Ảnh ghép tự động](examples_output/real_photos/desk_3view/step1_merged.png) còn bóng kép ở laptop do thị sai. [Ảnh đối chiếu thủ công](examples_output/real_photos/desk_manual.png), tạo bằng `scripts.desk_panorama`, dùng các điểm chọn riêng cho bộ ba này và chỉ để minh họa. Kết quả đo, kho và demo tự động sử dụng ảnh ghép tự động.
+[Ảnh ghép tự động](examples_output/real_photos/desk_3view/step1_merged.png) rộng 1479 × 510 px với SIFT mặc định. Phần chữ và bàn phím giữ nguyên tỉ lệ, còn vệt nối nhẹ ở nền sau máy. [Ảnh đối chiếu thủ công](examples_output/real_photos/desk_manual.png), tạo bằng `scripts.desk_panorama`, dùng các điểm chọn riêng cho bộ ba này và chỉ để minh họa. Kết quả đo, kho và demo tự động sử dụng ảnh ghép tự động.
 
 Các hạn chế quan sát được gồm mặt nạ độ sâu bỏ sót dãy ghế trong phòng họp, làm mờ dây cầu ở xa, và DnCNN có thể làm mịn chi tiết khi nhiễu thực khác với nhiễu Gaussian. Độ sâu chưa hiệu chuẩn theo mét. Bộ truy vấn nhỏ, các cảnh khác biệt, nên kết quả tìm kiếm chưa đại diện cho kho lớn. Cosine chưa có ngưỡng từ chối câu ngoài miền.
 
@@ -217,6 +227,8 @@ $env:PLAYWRIGHT_BROWSERS_PATH="$PWD\models_cache\playwright"
 .\.venv\Scripts\python.exe -m playwright install chromium
 ```
 
+Để lập báo cáo, tạo thêm môi trường `.venv-clean` riêng theo mục 2 với CPU PyTorch và `requirements.txt`, bỏ qua các gói phát triển. Kết quả của cả hai môi trường được ghi vào hai tệp JUnit để tạo báo cáo.
+
 Sau đó chạy kiểm thử, tạo lại tài liệu và đóng gói theo thứ tự. Kiểm tra mỗi lệnh trả thành công trước khi sang lệnh tiếp theo. Dự án đã có sẵn bộ minh chứng trong repository.
 
 ```powershell
@@ -227,23 +239,20 @@ $env:STUDIO_RUNTIME_DIR="$PWD\.demo_runtime\verification"
 $env:PLAYWRIGHT_BROWSERS_PATH="$PWD\models_cache\playwright"
 
 .\.venv\Scripts\python.exe -m pytest -q --junitxml=docs/test-results.xml
+.\.venv-clean\Scripts\python.exe -m pytest -q --junitxml=docs/test-results-clean.xml
 .\.venv\Scripts\python.exe -m scripts.capture_examples --verify
 .\.venv\Scripts\python.exe -m scripts.build_documents
 .\.venv\Scripts\python.exe -m scripts.package_submission --group-id 204
 .\.venv\Scripts\python.exe -m scripts.verify_submission dist/final_group_204.zip
 ```
 
-`build_documents` đọc kết quả JUnit và các JSON minh chứng, xuất [report.pdf](docs/report.pdf), [slides.pdf](docs/slides.pdf) và `docs/verification.json`. Để đo lại môi trường tối giản, tạo `.venv-clean` riêng bằng Python 3.12, cài CPU PyTorch và `requirements.txt` như Bước 2, rồi chạy lệnh dưới đây trước khi build tài liệu.
-
-```powershell
-.\.venv-clean\Scripts\python.exe -m pytest -q --junitxml=docs/test-results-clean.xml
-```
+`build_documents` đọc kết quả JUnit và các JSON minh chứng, xuất [report.pdf](docs/report.pdf), [slides.pdf](docs/slides.pdf) và `docs/verification.json`.
 
 ZIP xuất tại `dist/final_group_204.zip`. Script kiểm định giải nén vào thư mục sạch, dùng model đã tải trên máy để chạy đủ bốn bước, kiểm tra import, rebuild và các thứ hạng ảnh thật. ZIP không kèm model/cache, môi trường Python, kho làm việc, ảnh dự phòng và XML kiểm thử.
 
 ## 11. Demo và Docker tùy chọn
 
-Nhóm chọn **web local kèm [video 53,4 giây](docs/demo.mp4)**. Video trình diễn bộ mẫu và các tình huống lỗi, riêng phản hồi HTTP 503 thiếu model được mô phỏng có ghi nhãn. Ảnh thật nằm ở trang 9–10 báo cáo và slide 10–12. Chưa có dịch vụ web công khai. Mục 5.4 của đề cho phép local kèm video khi hosting hoặc quota cản trở truy cập.
+Nhóm chọn **web local kèm [video 44,64 giây](docs/demo.mp4)**. Video trình diễn bộ mẫu, ghép ba ảnh thật và các tình huống lỗi, riêng phản hồi HTTP 503 thiếu model được mô phỏng có ghi nhãn. Ảnh thật nằm ở trang 9–10 báo cáo và slide 10–12. Chưa có dịch vụ web công khai. Mục 5.4 của đề cho phép local kèm video khi hosting hoặc quota cản trở truy cập.
 
 Có thể build Docker bằng [Dockerfile](Dockerfile). Lần build cần Internet. Tham số `PRELOAD_MODELS=1` tải trọng số vào image, để container có model ngay khi chạy.
 

@@ -60,6 +60,15 @@ with TestClient(app) as client:
     scenes = manifest["scenes"]
     queries = report["step4_archive"]["queries"]
     assert len(scenes) == 5 and sum(len(s["views"]) for s in scenes) == 7
+    from studio.image_io import decode_image_bytes, load_rgb_image
+    import numpy as np
+    desk = next(s for s in scenes if s["id"] == "desk_3view")
+    inputs = [Path("data/real_photos") / view for view in desk["views"]]
+    upload = [("files", (p.name, p.read_bytes(), "image/png")) for p in inputs]
+    result = client.post("/api/session/start", files=upload).json()
+    assert result["status"] == "accepted" and result["stats"]["projection"] == "translation_seam"
+    actual = decode_image_bytes(client.get(result["merged_image_url"]).content, max_dim=4096)
+    assert np.array_equal(actual, load_rgb_image(real / "desk_3view/step1_merged.png"))
     assert all((Path("data/real_photos") / view).is_file() for s in scenes for view in s["views"])
     assert [(s["id"], q) for s in scenes for q in s["suggested_queries"]] == [
         (q["expected_scene_id"], q["query"]) for q in queries]
@@ -72,7 +81,7 @@ with TestClient(app) as client:
 '''
         subprocess.run([sys.executable, "-c", code], cwd=work, env=env, check=True)
     result = {"bundle": args.bundle.name, "sha256": hashlib.sha256(args.bundle.read_bytes()).hexdigest(),
-              "passed": True, "checks": ["four_steps", "session_export", "collection_import", "cold_rebuild", "rankings", "real_photo_manifest", "real_photo_import", "real_photo_rankings"],
+              "passed": True, "checks": ["four_steps", "session_export", "collection_import", "cold_rebuild", "rankings", "real_photo_manifest", "desk_panorama_pixels", "real_photo_import", "real_photo_rankings"],
               "weights": "reused_downloaded_weights", "device": "CPU"}
     args.bundle.with_suffix(".check.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
 

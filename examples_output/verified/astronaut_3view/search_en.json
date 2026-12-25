@@ -9,9 +9,9 @@
   "results": [
     {
       "item": {
-        "item_id": "20267d7843c2",
+        "item_id": "78e45c77ed17",
         "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
-        "created_at": "2026-12-15T15:58:48.414806+00:00",
+        "created_at": "2026-12-25T14:57:28.561097+00:00",
         "index_source": "restored",
         "restored_rel": "restored.png",
         "depth_effect_rel": "depth_effect.png",
@@ -20,6 +20,16 @@
           "source_label": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
           "alignment_status": "accepted",
           "restoration_source": "deep",
+          "restoration_params": {
+            "baseline_method": "nlm",
+            "baseline_strength": 10.0,
+            "synthetic_noise_sigma": 0.0
+          },
+          "alignment_params": {
+            "detector": "sift",
+            "ratio_thresh": 0.75,
+            "ransac_thresh": 4.0
+          },
           "metrics": {
             "degraded": {
               "psnr": 26.07,
@@ -45,8 +55,8 @@
           "sample_id": "astronaut_3view",
           "pipeline_version": 2
         },
-        "restored_url": "/media/archive/20267d7843c2/restored.png",
-        "depth_effect_url": "/media/archive/20267d7843c2/depth_effect.png"
+        "restored_url": "/media/archive/78e45c77ed17/restored.png",
+        "depth_effect_url": "/media/archive/78e45c77ed17/depth_effect.png"
       },
       "cosine_similarity": 0.1128,
       "match_score": 54.3
@@ -55,7 +65,7 @@
       "item": {
         "item_id": "sample_rocket_single",
         "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
-        "created_at": "2026-12-15T15:58:55.843825+00:00",
+        "created_at": "2026-12-25T14:57:37.761050+00:00",
         "index_source": "restored",
         "restored_rel": "restored.png",
         "depth_effect_rel": "depth_effect.png",
@@ -71,9 +81,11 @@
           ],
           "alignment_status": "single_passthrough",
           "depth_params": {
+            "source": "deep",
             "blur_strength": 16.0,
             "focus_threshold": 0.5,
             "feather_width": 0.18,
+            "invert_focus": false,
             "bg_desaturate": 0.15
           }
         },
@@ -87,7 +99,7 @@
       "item": {
         "item_id": "sample_cat_single",
         "title": "Ảnh đơn: Chân dung chú mèo lông cam",
-        "created_at": "2026-12-15T15:58:58.376189+00:00",
+        "created_at": "2026-12-25T14:57:41.445244+00:00",
         "index_source": "restored",
         "restored_rel": "restored.png",
         "depth_effect_rel": "depth_effect.png",
@@ -103,9 +115,11 @@
           ],
           "alignment_status": "single_passthrough",
           "depth_params": {
+            "source": "deep",
             "blur_strength": 16.0,
             "focus_threshold": 0.5,
             "feather_width": 0.18,
+            "invert_focus": false,
             "bg_desaturate": 0.15
           }
         },
@@ -119,7 +133,7 @@
       "item": {
         "item_id": "sample_coffee_2view",
         "title": "Bộ 2 ảnh: Tách cà phê espresso",
-        "created_at": "2026-12-15T15:58:53.864108+00:00",
+        "created_at": "2026-12-25T14:57:35.128618+00:00",
         "index_source": "restored",
         "restored_rel": "restored.png",
         "depth_effect_rel": "depth_effect.png",
@@ -135,9 +149,11 @@
           ],
           "alignment_status": "accepted",
           "depth_params": {
+            "source": "deep",
             "blur_strength": 16.0,
             "focus_threshold": 0.5,
             "feather_width": 0.18,
+            "invert_focus": false,
             "bg_desaturate": 0.15
           }
         },

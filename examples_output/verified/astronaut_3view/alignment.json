@@ -1,5 +1,5 @@
 {
-  "session_id": "bd83b16e3d2f",
+  "session_id": "316c9bcbd770",
   "source_label": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
   "status": "accepted",
   "reason": "Căn chỉnh và ghép thành công 3 ảnh quanh ảnh tham chiếu #2 (886 cặp inlier, tỷ lệ giữ lại 92.7%, vùng chồng lấp tối thiểu 79.2%).",
@@ -33,21 +33,22 @@
         "inlier_ratio": 0.937,
         "overlap": 0.792
       }
-    ]
+    ],
+    "projection": "homography"
   },
   "input_urls": [
-    "/media/sessions/bd83b16e3d2f/step1_input_1.png",
-    "/media/sessions/bd83b16e3d2f/step1_input_2.png",
-    "/media/sessions/bd83b16e3d2f/step1_input_3.png"
+    "/media/sessions/316c9bcbd770/step1_input_1.png",
+    "/media/sessions/316c9bcbd770/step1_input_2.png",
+    "/media/sessions/316c9bcbd770/step1_input_3.png"
   ],
-  "reference_image_url": "/media/sessions/bd83b16e3d2f/step1_reference.png",
-  "merged_image_url": "/media/sessions/bd83b16e3d2f/step1_merged.png",
+  "reference_image_url": "/media/sessions/316c9bcbd770/step1_reference.png",
+  "merged_image_url": "/media/sessions/316c9bcbd770/step1_merged.png",
   "visuals": {
-    "raw_matches": "/media/sessions/bd83b16e3d2f/step1_raw_matches.png",
-    "filtered_matches": "/media/sessions/bd83b16e3d2f/step1_filtered_matches.png",
-    "inliers": "/media/sessions/bd83b16e3d2f/step1_inliers.png",
-    "warp_overlay": "/media/sessions/bd83b16e3d2f/step1_warp_overlay.png",
-    "valid_mask": "/media/sessions/bd83b16e3d2f/step1_valid_mask.png"
+    "raw_matches": "/media/sessions/316c9bcbd770/step1_raw_matches.png",
+    "filtered_matches": "/media/sessions/316c9bcbd770/step1_filtered_matches.png",
+    "inliers": "/media/sessions/316c9bcbd770/step1_inliers.png",
+    "warp_overlay": "/media/sessions/316c9bcbd770/step1_warp_overlay.png",
+    "valid_mask": "/media/sessions/316c9bcbd770/step1_valid_mask.png"
   },
   "has_clean_gt": true,
   "ready_for_restore": true

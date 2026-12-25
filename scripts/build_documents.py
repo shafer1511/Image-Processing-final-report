@@ -465,6 +465,8 @@ def real_photo_results() -> dict:
                      " / ".join(str(hit["rank"]) for hit in hits),
                      " / ".join(f"{hit['cosine_similarity']:.4f}" for hit in hits)])
     desk = scenes["desk_3view"]["step1_alignment"]["stats"]
+    if desk.get("projection") != "translation_seam":
+        raise ValueError("Refresh the desk panorama using scripts.evaluate_real_photos.")
     closest = min(queries, key=lambda q: q["top1_cosine"] - q["hits"][1]["cosine_similarity"])
     top1 = [sum(q["hit_top1"] for q in queries[i::2]) for i in range(2)]
     return {
@@ -609,7 +611,7 @@ def build_report(
     kpi_rows.append([
         "Bảy ảnh tự chụp của nhóm",
         f"Đúng Top-1 với {scores['top1_total']}/{scores['queries']} câu trong kho {scores['scenes']} cảnh. "
-        "Ảnh ghép còn bóng kép ở laptop. Xem mục 8 và 9.",
+        "Ảnh bàn học giữ tỉ lệ gốc và cắt viền. Xem mục 8 và 9.",
         "real_photos/summary.md",
     ])
     story.append(make_table(kpi_rows, [145, 278, 100], st, tight=True))
@@ -626,11 +628,11 @@ def build_report(
     )
 
     b(
-        "<b>Bước 1 — Căn chỉnh &amp; Hợp nhất (SIFT/ORB + Lowe + RANSAC + Gain + Feather):</b> "
+        "<b>Bước 1 — Căn chỉnh và ghép ảnh:</b> "
         "SIFT bất biến tốt trước đổi tỷ lệ và góc quay (kèm tùy chọn ORB nhanh hơn khi người dùng cần). "
         "Lọc tỷ lệ Lowe (0.75) loại cặp ghép nhiễu trước khi RANSAC (ngưỡng tái chiếu 4.0 px) ước lượng ma trận Homography. "
         "Cổng kiểm tra hình học kiểm soát số inlier, tỷ lệ giữ lại, độ phủ vùng chồng lấp và tính lồi đa giác biến đổi để phát hiện hai ảnh khác cảnh. "
-        "Khâu ghép áp dụng bù sáng tuyến tính (gain compensation) và hòa trộn mượt theo khoảng cách (feather blending), đồng thời chuyển tiếp mặt nạ vùng hợp lệ (valid mask) sang Bước 2."
+        "Cảnh phẳng dùng bù sáng và feather. Nếu ảnh ngang có nhiều lớp dịch chuyển hoặc giãn biên, hệ thống tìm độ dịch ngang, chọn đường nối bằng quy hoạch động, hòa trộn hai dải tần rồi cắt viền."
     )
     b(
         "<b>Bước 2 — Phục hồi khử nhiễu (Bilateral / NLM vs DnCNN Color Blind 20 lớp):</b> "
@@ -1088,7 +1090,7 @@ def build_report(
             "Kiểm chứng trình duyệt & Video demo",
             "Chromium headless (1440x1000)",
             f"{len(browser['checks'])} luồng PASS · {len(browser['page_errors'])} lỗi JS · {video_info.get('duration_sec', '-')}s MP4",
-            "Empty export, demo 1-click, ROI, bokeh slider, import 4 cảnh + tìm kiếm VI/EN, đổi nguồn, rejected/fallback, empty query, 503 mô phỏng",
+            "Empty export, demo 1-click, ROI, bokeh slider, import 4 cảnh + tìm kiếm VI/EN, đổi nguồn, lỗi nhập liệu, 503 mô phỏng, ghép bàn học",
         ],
         [
             "Kiểm chứng đóng gói & Minh chứng",
@@ -1109,13 +1111,13 @@ def build_report(
     h1("8. Bảy ảnh tự chụp qua bốn bước xử lý")
     p("Nhóm dùng ba góc bàn học (720 × 540 px) và bốn ảnh đơn (cạnh dài 1.280 px). "
       "Các ảnh đã xoay theo EXIF. Nhóm giữ nguyên nhiễu sẵn có và lập chỉ mục từ ảnh DnCNN.")
-    h2("8.1 Ảnh ghép đạt ngưỡng hình học vẫn có thể bị bóng kép")
+    h2("8.1 Giữ tỉ lệ màn hình và bàn phím khi ghép ba góc")
     story.append(real_figures("", DESK_IMAGES, 253, 116, st))
     p(f"SIFT tìm {stats['raw_matches']} cặp. Sau lọc Lowe còn {stats['filtered_matches']} cặp, "
       f"RANSAC giữ {stats['inliers']} ({stats['inlier_ratio']:.2%}). So với ảnh giữa, "
       f"góc trái có {left['inliers']}/{left['filtered']} inlier và góc phải có {right['inliers']}/{right['filtered']}. "
       f"Độ chồng lấp nhỏ nhất là {stats['overlap_ratio']:.2%}. "
-      "Màn hình và bàn phím vẫn chồng bóng do thị sai. Ảnh bên phải dùng các điểm chọn tay dọc viền máy và cắt mép. "
+      "Ảnh trái giữ nét chữ và bàn phím, còn vệt nối sau laptop. Ảnh phải dùng các điểm chọn tay. "
       "Chỉ ảnh bên trái đi tiếp qua các bước 2–4.")
     h2("8.2 Chi tiết còn lại sau khi lọc ảnh đường phố ban đêm")
     story.append(real_figures("lowlight_1view", ROI_IMAGES, 122, 98, st))
@@ -1182,7 +1184,7 @@ def build_report(
         ["Phương án", "Cách vận hành", "Hiện trạng bàn giao"],
         [
             "Local + Video demo (đang nộp)",
-            "Chạy Uvicorn cục bộ (README.md), kèm video docs/demo.mp4 quay thao tác thật trên Chromium có 7 phân đoạn phụ đề Tiếng Việt UTF-8.",
+            "Chạy Uvicorn cục bộ (README.md), kèm video docs/demo.mp4 quay thao tác thật trên Chromium có phụ đề tiếng Việt và phần ghép ảnh thật.",
             f"Video docs/demo.mp4 ({video_info.get('width',1440)}x{video_info.get('height',1000)}, {video_info.get('duration_sec','-')}s, {video_info.get('frames','-')} frames) + dist/final_group_204.zip.",
         ],
         [
@@ -1308,7 +1310,7 @@ def build_slides(
     a1 = scenes_by_id["astronaut_3view"]["step1_alignment"]
     c1 = scenes_by_id["coffee_2view"]["step1_alignment"]
     p(
-        f"SIFT/ORB -> Lowe (0.75) -> RANSAC Homography -> Cổng hình học -> Gain Compensation + Feather Blending. "
+        f"SIFT/ORB -> Lowe (0.75) -> RANSAC Homography -> Kiểm tra hình học -> Ghép theo phối cảnh hoặc dịch ngang. "
         f"<b>Astronaut (3 góc):</b> {a1['inliers']} inliers ({a1['inlier_ratio']*100:.1f}%, overlap {a1['overlap_ratio']*100:.1f}%). "
         f"<b>Coffee (2 góc):</b> {c1['inliers']} inliers ({c1['inlier_ratio']*100:.1f}%, overlap {c1['overlap_ratio']*100:.1f}%)."
     )
@@ -1447,7 +1449,7 @@ def build_slides(
         ["Hạng mục kiểm thử", "Kết quả", "Chi tiết"],
         ["Pytest (.venv đầy đủ)", f"{pytest_counts['passed']}/{pytest_counts['tests']} PASS (0 fail, 0 skip)", "Gồm 3 ca trình duyệt Playwright test_frontend_demo.py + WAL + real-photo"],
         ["Pytest (.venv-clean)", f"{clean_pytest['passed']} PASS, {clean_pytest['skipped']} skipped", "Môi trường tối giản không cài Playwright, 100% ca lõi/API đạt"],
-        ["Browser E2E & Video", f"{len(browser['checks'])} checks · {len(browser['page_errors'])} lỗi JS", f"docs/demo.mp4 ({video_info.get('duration_sec','-')}s) có 7 phân đoạn phụ đề Tiếng Việt UTF-8"],
+        ["Browser E2E & Video", f"{len(browser['checks'])} checks · {len(browser['page_errors'])} lỗi JS", f"docs/demo.mp4 ({video_info.get('duration_sec','-')}s) có phụ đề tiếng Việt và phần ghép ảnh thật"],
         ["Đóng gói & Giải nén chạy thử", "verify_submission PASS", "Gói dist/final_group_204.zip sạch cache/archive/XML, chạy đủ 4 bước + cold rebuild"],
     ]
     story.append(make_table(v_rows, [210, 210, 464], st))
@@ -1455,7 +1457,7 @@ def build_slides(
 
     # Slides 10–12. Real photographs and field limitations.
     stats, scores = real["desk"], real["summary"]
-    h1("9. Ghép được ba góc bàn học nhưng màn hình vẫn chồng bóng")
+    h1("9. Ghép ba góc bàn học và giảm bóng kép do thị sai")
     story.append(make_figure_row([
         (str(ROOT / f"data/real_photos/desk_3view/bottle_laptop0{i}.png"), label)
         for i, label in enumerate(["Góc trái", "Ảnh tham chiếu", "Góc phải"], start=1)
@@ -1465,7 +1467,7 @@ def build_slides(
     story.append(make_callout(
         f"<b>Ảnh tự động được chấp nhận.</b> RANSAC giữ {stats['inliers']}/{stats['filtered_matches']} cặp "
         f"({stats['inlier_ratio']:.2%}), vùng chồng lấp nhỏ nhất {stats['overlap_ratio']:.2%}. "
-        "Chai nước và laptop nằm ở các khoảng cách khác nhau nên một phép chiếu phẳng khó khớp toàn cảnh.",
+        "Ghép ngang giữ tỉ lệ laptop và tự chọn đường nối. Vẫn còn vệt nhẹ ở nền phía sau máy.",
         st, usable_w))
     sp(8)
     p("Ảnh phải dùng đường nối chọn tay dọc viền laptop và cắt mép. Nhóm chỉ dùng ảnh trái để khử nhiễu, "
@@ -1539,7 +1541,7 @@ def build_slides(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--clean-passed", type=int, default=47)
+    parser.add_argument("--clean-passed", type=int, default=None)
     parser.add_argument("--clean-skipped", type=int, default=1)
     parser.add_argument("--clean-failed", type=int, default=0)
     args = parser.parse_args()
@@ -1583,6 +1585,8 @@ def main() -> None:
     if clean_xml.is_file():
         clean_pytest.update(parse_junit_xml(clean_xml))
         test_runs.append(clean_xml.name)
+    elif args.clean_passed is None:
+        raise ValueError("Run pytest --junitxml=docs/test-results-clean.xml in .venv-clean before building documents.")
     if any(r["failures"] or r["errors"] or not r["passed"] for r in (pytest_counts, clean_pytest)):
         raise ValueError("Review failing test results before generating the report.")
     verify = {
