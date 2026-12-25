@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import shutil
 import tempfile
 import time
 import uuid
@@ -50,7 +51,9 @@ class SessionState:
     session_id: str
     session_dir: Path
     source_label: str
-    input_images: list[np.ndarray]
+    last_used: float = field(default_factory=time.monotonic)
+    alignment_params: dict[str, Any] = field(default_factory=dict)
+    restore_params: dict[str, Any] = field(default_factory=dict)
     sample_id: str | None = None
     clean_gt_image: np.ndarray | None = None
     alignment: AlignmentResult | None = None
@@ -88,12 +91,28 @@ def _invalidate_restoration(sess: SessionState) -> None:
     for name in ("degraded_image", "baseline_image", "deep_image", "clean_aligned_image", "roi", "restoration_metrics"):
         setattr(sess, name, None)
     sess.gt_alignment_note = ""
+    sess.restore_params.clear()
     for png in sess.session_dir.glob("step2_*.png"):
         png.unlink()
 
 
 _SESSIONS: dict[str, SessionState] = {}
+MAX_SESSIONS = 8
+SESSION_TTL_SECONDS = 3600
 _ARCHIVE: SemanticArchive = SemanticArchive(ARCHIVE_DIR)
+
+
+def _prune_sessions() -> None:
+    """Evict only temporary sessions created by this process, never archived scenes."""
+    cutoff = time.monotonic() - SESSION_TTL_SECONDS
+    for old in sorted(_SESSIONS.values(), key=lambda s: s.last_used):
+        if old.last_used > cutoff and len(_SESSIONS) < MAX_SESSIONS:
+            break
+        _SESSIONS.pop(old.session_id)
+        folder = old.session_dir
+        if (folder.name == old.session_id and folder.parent == SESSIONS_DIR
+                and not folder.is_symlink() and folder.resolve().parent == SESSIONS_DIR.resolve()):
+            shutil.rmtree(folder, ignore_errors=True)
 
 
 @app.exception_handler(StudioError)
@@ -119,6 +138,7 @@ def _get_session(session_id: str) -> SessionState:
             f"Không tìm thấy phiên làm việc '{session_id}'. Hãy tải ảnh hoặc chọn bộ mẫu để bắt đầu lại.",
             code="session_not_found",
         )
+    sess.last_used = time.monotonic()
     return sess
 
 
@@ -317,11 +337,14 @@ async def api_session_start(
         visual_urls[key] = _session_url(session_id, fname)
 
     step2_input = alignment.merged_image if alignment.status in ("accepted", "single_passthrough") else None
+    # The diagnostic PNGs and original views are already persisted for the UI/export.
+    alignment.visuals.clear()
+    _prune_sessions()
     sess = SessionState(
         session_id=session_id,
         session_dir=session_dir,
         source_label=source_label,
-        input_images=images,
+        alignment_params={"detector": detector, "ratio_thresh": ratio, "ransac_thresh": ransac},
         sample_id=sample_id.strip() if sample_id else None,
         clean_gt_image=gt_img,
         alignment=alignment,
@@ -390,6 +413,7 @@ async def api_session_restore(session_id: str, req: RestoreRequest) -> dict[str,
     )
 
     _invalidate_restoration(sess)
+    sess.restore_params = req.model_dump(exclude={"roi"})
     sess.degraded_image = res.degraded_image
     sess.baseline_image = res.baseline_image
     sess.deep_image = res.deep_image
@@ -497,17 +521,23 @@ async def api_session_depth(session_id: str, req: DepthRequest) -> dict[str, Any
         invert_focus=req.invert_focus,
         bg_desaturate=req.bg_desaturate,
     )
-    sess.depth_effect_image = effect.effect_image.copy()
+    previous = sess.depth_params
+    source_changed = previous.get("source") != src_key
+    mask_changed = source_changed or any(previous.get(k) != getattr(req, k)
+                                         for k in ("focus_threshold", "feather_width", "invert_focus"))
+    sess.depth_effect_image = effect.effect_image
     sess.selected_restored_source = src_key
-    sess.restored_selected_image = restored_img.copy()
+    sess.restored_selected_image = restored_img
     sess.depth_params = req.model_dump()
 
     # Persist restored image AND depth-effect image separately (PDF §3.3)
     sdir = sess.session_dir
-    save_rgb_image(restored_img, sdir / "step2_restored.png")
-    save_rgb_image(effect.depth_vis, sdir / "step3_depth_vis.png")
-    save_rgb_image(effect.soft_mask_vis, sdir / "step3_soft_mask.png")
-    save_rgb_image(effect.boundary_vis, sdir / "step3_boundary.png")
+    if source_changed:
+        save_rgb_image(restored_img, sdir / "step2_restored.png")
+        save_rgb_image(effect.depth_vis, sdir / "step3_depth_vis.png")
+    if mask_changed:
+        save_rgb_image(effect.soft_mask_vis, sdir / "step3_soft_mask.png")
+        save_rgb_image(effect.boundary_vis, sdir / "step3_boundary.png")
     save_rgb_image(effect.effect_image, sdir / "step3_depth_effect.png")
 
     return {
@@ -530,12 +560,14 @@ async def api_session_export(session_id: str) -> Response:
         "session_id": session_id,
         "source_label": sess.source_label,
         "step1_alignment": {
+            "params": sess.alignment_params,
             "status": sess.alignment.status if sess.alignment else None,
             "reason": sess.alignment.reason if sess.alignment else None,
             "stats": sess.alignment.stats if sess.alignment else None,
             "used_reference_fallback": sess.used_reference_fallback,
         },
         "step2_restoration": {
+            **sess.restore_params,
             "baseline_method": sess.baseline_method,
             "roi": list(sess.roi) if sess.roi else None,
             "metrics": sess.restoration_metrics,
@@ -576,6 +608,8 @@ async def api_archive_add(req: ArchiveAddRequest) -> dict[str, Any]:
         "source_label": sess.source_label,
         "alignment_status": sess.alignment.status if sess.alignment else None,
         "restoration_source": sess.selected_restored_source,
+        "restoration_params": sess.restore_params,
+        "alignment_params": sess.alignment_params,
         "metrics": sess.restoration_metrics,
         "depth_params": sess.depth_params,
         "sample_id": sess.sample_id,
@@ -601,7 +635,8 @@ def _process_sample_for_archive(sample: dict[str, Any]) -> ArchiveItem:
         raise InputValidationError(alignment.reason, code="sample_alignment_rejected")
     restoration = restore_image(alignment.merged_image, valid_pixels=alignment.valid_pixels)
     restored = restoration.deep_image
-    effect = apply_depth_effect(restored, estimate_depth(restored))
+    params = DepthRequest()
+    effect = apply_depth_effect(restored, estimate_depth(restored), **params.model_dump(exclude={"source"}))
     return _ARCHIVE.add_item(
         restored, effect.effect_image, str(sample["title"]),
         metadata={
@@ -610,7 +645,7 @@ def _process_sample_for_archive(sample: dict[str, Any]) -> ArchiveItem:
             "source_credit": sample.get("source_credit", ""),
             "suggested_queries": sample.get("suggested_queries", []),
             "alignment_status": alignment.status,
-            "depth_params": {"blur_strength": 16.0, "focus_threshold": 0.50, "feather_width": 0.18, "bg_desaturate": 0.15},
+            "depth_params": params.model_dump(),
         }, item_id=f"sample_{sample['id']}",
     )
 

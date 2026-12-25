@@ -36,6 +36,45 @@ def test_restore_invalidates_depth_and_export(client):
     assert client.post("/api/archive/add", json={"session_id": sid}).status_code == 200
 
 
+def test_session_limit_releases_old_images_and_keeps_archive(client, monkeypatch):
+    monkeypatch.setattr(web, "MAX_SESSIONS", 2)
+    def start():
+        return client.post("/api/session/start", data={"sample_id": "cat_single"}).json()["session_id"]
+    first, second = start(), start()
+    first_dir = web._SESSIONS[first].session_dir
+    assert not web._SESSIONS[first].alignment.visuals
+    marker = web._ARCHIVE.archive_dir / "keep.txt"
+    marker.write_text("archive")
+    third = start()
+    assert set(web._SESSIONS) == {second, third}
+    assert not first_dir.exists()
+    web._SESSIONS[second].last_used -= web.SESSION_TTL_SECONDS + 1
+    start()
+    assert second not in web._SESSIONS and third in web._SESSIONS
+    assert marker.read_text() == "archive"
+
+
+def test_blur_update_reuses_unchanged_images_and_export_has_params(client, monkeypatch):
+    import json
+    sid = client.post("/api/session/start", data={"sample_id": "cat_single"}).json()["session_id"]
+    base = "/api/session/" + sid
+    assert client.post(base + "/restore", json={"baseline_strength": 7, "synthetic_noise_sigma": 5}).is_success
+    assert client.post(base + "/depth", json={}).is_success
+    saved = []
+    original = web.save_rgb_image
+    def trace(image, path):
+        saved.append(path.name)
+        original(image, path)
+    monkeypatch.setattr(web, "save_rgb_image", trace)
+    assert client.post(base + "/depth", json={"blur_strength": 23}).is_success
+    assert saved == ["step3_depth_effect.png"]
+    with zipfile.ZipFile(io.BytesIO(client.get(base + "/export").content)) as zf:
+        report = json.loads(zf.read("report.json"))
+        assert report["step2_restoration"]["synthetic_noise_sigma"] == 5
+        assert report["step2_restoration"]["baseline_strength"] == 7
+        assert report["step1_alignment"]["params"]["ratio_thresh"] == .75
+
+
 def test_gt_rejects_unrelated_and_preserves_black_pixels(monkeypatch):
     monkeypatch.setattr(restoration, "_denoise_dncnn", lambda image: image.copy())
     black = np.zeros((32, 32, 3), np.uint8)
@@ -141,6 +180,12 @@ def test_seed_deduplicates_and_uses_pipeline(client):
             gt = load_rgb_image(web.SAMPLES_DIR / "cat_single/clean_gt.png")
             assert np.array_equal(restored, noisy)  # the DnCNN test double returns its input
             assert not np.array_equal(restored, gt)
+            effect = load_rgb_image(web._ARCHIVE.items_dir / item.item_id / "depth_effect.png")
+            params = dict(item.metadata["depth_params"])
+            assert params.pop("source") == "deep"
+            assert params["blur_strength"] == 16
+            expected = web.apply_depth_effect(restored, web.estimate_depth(restored), **params)
+            assert np.array_equal(effect, expected.effect_image)
 
 
 def test_index_write_failure_rolls_back_replacement(tmp_path, fake_embedder, monkeypatch):
