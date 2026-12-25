@@ -121,7 +121,10 @@ async function runStep1(formData, loadingText) {
   resetDepthUI();
   showLoading(loadingText);
   try {
+    const start = performance.now();
     const data = await apiFetch("/api/session/start", { method: "POST", body: formData });
+    resetProcessingControls();
+    data.elapsed = performance.now() - start;
     state.sessionId = data.session_id;
     state.step1 = data;
     state.step2 = null;
@@ -133,6 +136,7 @@ async function runStep1(formData, loadingText) {
     $("tab-step-3").disabled = true;
     $("btn-archive-save").disabled = true;
     $("archive-title").value = data.source_label || "";
+    $("archive-index-source").value = "restored";
 
     renderStep1(data);
     if (data.status === "rejected") {
@@ -167,14 +171,22 @@ function renderStep1(data) {
   $("step1-reason").textContent = data.reason;
 
   const st = data.stats || {};
+  const single = data.status === "single_passthrough";
+  const panorama = st.projection === "translation_seam";
+  const method = single ? "Ảnh đơn" : panorama ? "Ghép ngang · Tự chọn đường nối" :
+    data.status === "accepted" ? "Ghép phối cảnh" : "Không đủ điều kiện ghép";
+  $("step1-summary").textContent = method + " · " + (data.elapsed / 1000).toFixed(2) + " giây" +
+    (panorama ? " · Các số liệu RANSAC bên dưới mô tả bước kiểm tra trước khi ghép." : "");
+  $("download-panorama").classList.toggle("hidden", data.status !== "accepted");
+  $("download-panorama").href = data.merged_image_url || "";
   const statsItems = [
     ["Trạng thái", data.status.toUpperCase()],
     ["Ảnh tham chiếu", `#${(data.reference_index || 0) + 1}`],
     ["Matches trước lọc", st.raw_matches ?? 0],
     ["Matches sau lọc", st.filtered_matches ?? 0],
     ["RANSAC Inliers", st.inliers ?? 0],
-    ["Tỷ lệ Inlier", `${((st.inlier_ratio || 0) * 100).toFixed(1)}%`],
-    ["Vùng chồng lấp", `${((st.overlap_ratio || 0) * 100).toFixed(1)}%`],
+    ["Tỷ lệ Inlier", single ? "—" : `${((st.inlier_ratio || 0) * 100).toFixed(1)}%`],
+    ["Vùng chồng lấp", single ? "—" : `${((st.overlap_ratio || 0) * 100).toFixed(1)}%`],
     ["Ảnh sạch GT", data.has_clean_gt ? "Có" : "Không"],
   ];
   $("step1-stats").innerHTML = statsItems
@@ -270,6 +282,8 @@ function renderStep2(data) {
   $("img-s2-degraded").src = data.degraded_url;
   $("img-s2-baseline").src = data.baseline_url;
   $("img-s2-deep").src = data.deep_url;
+  $("wipe-input").src = data.degraded_url;
+  $("wipe-deep").src = data.deep_url;
 
   updateRoiUI(data.roi, data.image_size, data.crops);
 
@@ -283,7 +297,7 @@ function renderStep2(data) {
     $("step2-metrics-wrap").classList.remove("hidden");
     const rows = [
       { label: "Ảnh đầu vào (Nhiễu)", m: data.metrics.degraded, best: false },
-      { label: `Baseline cổ điển (${data.baseline_method.toUpperCase()})`, m: data.metrics.baseline, best: false },
+      { label: `Baseline cổ điển (${data.baseline_method.toUpperCase()})`, m: data.metrics.baseline, best: data.metrics.baseline.psnr > data.metrics.deep.psnr },
       { label: "DnCNN 20 lớp (Nhóm chọn)", m: data.metrics.deep, best: data.metrics.deep.psnr >= data.metrics.baseline.psnr },
     ];
     $("step2-metrics-body").innerHTML = rows
@@ -452,8 +466,8 @@ async function refreshArchiveGallery() {
         (it) => `
       <div class="gallery-card">
         <div class="gallery-thumbs">
-          <img src="${it.restored_url}" alt="Phục hồi" title="Ảnh đã phục hồi" />
-          <img src="${it.depth_effect_url}" alt="Hiệu ứng" title="Ảnh hiệu ứng chiều sâu" />
+          <img loading="lazy" decoding="async" src="${it.restored_url}" alt="Phục hồi" title="Ảnh đã phục hồi" />
+          <img loading="lazy" decoding="async" src="${it.depth_effect_url}" alt="Hiệu ứng" title="Ảnh hiệu ứng chiều sâu" />
         </div>
         <strong>${escapeHtml(it.title)}</strong>
         ${legacyLabel(it)}
@@ -581,13 +595,17 @@ async function downloadZip(ev) {
   }
 }
 
-function resetDemoControls() {
+function resetAlignmentControls() {
   $("detector-select").value = "sift";
   $("ratio-input").value = "0.75";
   $("ratio-val").textContent = "0.75";
   $("ransac-input").value = "4.0";
   $("ransac-val").textContent = "4.0";
+}
 
+function resetProcessingControls() {
+  $("wipe-position").value = "50";
+  $("restore-wipe").style.setProperty("--split", "50%");
   $("baseline-method").value = "nlm";
   $("baseline-strength").value = "10";
   $("baseline-strength-val").textContent = "10";
@@ -612,7 +630,8 @@ async function runAstronautDemo() {
   let demoSucceeded = false;
   try {
     hideAlert();
-    resetDemoControls();
+    resetAlignmentControls();
+    resetProcessingControls();
     $("demo-progress").textContent = "Bước 1/4 — căn chỉnh";
     switchStep(1);
     const form = new FormData();
@@ -708,9 +727,16 @@ document.addEventListener("DOMContentLoaded", () => {
     $(`tab-step-${i}`).addEventListener("click", () => switchStep(i));
   }
 
+  $("reset-alignment").addEventListener("click", resetAlignmentControls);
+  $("wipe-position").addEventListener("input", (e) => {
+    $("restore-wipe").style.setProperty("--split", e.target.value + "%");
+  });
   $("input-files").addEventListener("change", (e) => {
-    const n = e.target.files ? e.target.files.length : 0;
-    $("file-count-hint").textContent = n === 0 ? "Chưa chọn tệp nào." : `Đã chọn ${n} tệp ảnh.`;
+    $("input-clean-gt").value = "";
+    const files = Array.from(e.target.files || []);
+    const ref = files.length === 3 ? 1 : 0;
+    $("file-count-hint").textContent = files.length > 3 ? "Chỉ chọn 1–3 ảnh cho mỗi cảnh." :
+      files.map((f, i) => f.name + (files.length > 1 && i === ref ? " (mốc)" : "")).join(" → ") || "Chưa chọn tệp nào.";
   });
 
   $("ratio-input").addEventListener("input", (e) => ($("ratio-val").textContent = parseFloat(e.target.value).toFixed(2)));

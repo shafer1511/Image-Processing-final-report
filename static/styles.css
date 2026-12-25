@@ -800,3 +800,27 @@ input[type="range"] {
     transform: rotate(360deg);
   }
 }
+.wipe {
+  --split: 50%;
+  position: relative;
+  max-width: 1000px;
+  margin: 16px auto 0;
+}
+.wipe img { display: block; width: 100%; }
+#wipe-input { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.wipe::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  border-left: 2px solid white;
+  pointer-events: none;
+}
+.wipe span { position: absolute; top: 10px; background: #0b1422da; padding: 4px 10px; border-radius: 6px; }
+.wipe span:first-of-type { left: 10px; }
+.wipe span:last-of-type { right: 10px; }
+#wipe-position { position: absolute; inset: 0; height: 100%; margin: 0; width: 100%; cursor: ew-resize; opacity: 0; }
+.wipe:focus-within { outline: 2px solid var(--accent); }
+.card > summary { cursor: pointer; font-weight: 600; }
+#file-count-hint { overflow-wrap: anywhere; }

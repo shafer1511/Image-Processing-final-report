@@ -117,6 +117,38 @@ def studio_page(chromium_browser, studio_server: str):
         context.close()
 
 
+def test_new_upload_resets_old_gt_and_noise_and_downloads_panorama(studio_page, tmp_path):
+    page, errors = studio_page
+    page.locator('[data-sample-id="cat_single"]').click()
+    page.locator("#tab-step-2").click()
+    page.locator("#synthetic-sigma").press("ArrowRight")
+    assert page.locator("#synthetic-sigma").input_value() == "5"
+    page.locator("#tab-step-1").click()
+    page.locator("#input-clean-gt").set_input_files(PROJECT_ROOT / "data/samples/cat_single/clean_gt.png")
+    files = sorted((PROJECT_ROOT / "data/real_photos/desk_3view").glob("bottle_laptop*.png"))
+    page.locator("#input-files").set_input_files(files)
+    expect(page.locator("#input-clean-gt")).to_have_value("")
+    page.locator("#btn-run-step1").click()
+    expect(page.locator("#download-panorama")).to_be_visible(timeout=30000)
+    expect(page.locator("#step1-summary")).to_contain_text("Ghép ngang")
+    with page.expect_download() as downloaded:
+        page.locator("#download-panorama").click()
+    target = tmp_path / "panorama.png"
+    downloaded.value.save_as(target)
+    from PIL import Image
+    with Image.open(target) as png:
+        assert png.width > 1150 and 460 <= png.height <= 540
+    with page.expect_response("**/restore") as response:
+        page.locator("#btn-goto-step2").click()
+    assert response.value.request.post_data_json["synthetic_noise_sigma"] == 0
+    assert response.value.json()["metrics"] is None
+    expect(page.locator("#step2-results")).to_be_visible()
+    page.locator("details:has(#restore-wipe) summary").click()
+    page.locator("#wipe-position").press("Home")
+    assert page.locator("#restore-wipe").evaluate("el => el.style.getPropertyValue('--split')") == "0%"
+    assert not errors
+
+
 def test_demo_resets_stale_depth_and_step2_controls(studio_page) -> None:
     """Clicking 1-click demo resets stale Step 1/2/3 controls and completes cleanly."""
     page, page_errors = studio_page

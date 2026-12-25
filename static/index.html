@@ -78,12 +78,13 @@
           <div class="form-group">
             <label for="input-files">Ảnh đầu vào (1 ảnh đơn hoặc 2–3 ảnh cùng cảnh chồng lấp) *</label>
             <input type="file" id="input-files" accept="image/png,image/jpeg,image/webp" multiple />
-            <small class="muted" id="file-count-hint">Chưa chọn tệp nào.</small>
+            <small class="muted" id="file-count-hint">Ghép 3 ảnh theo thứ tự trái → giữa → phải. Ảnh thứ hai làm mốc.</small>
           </div>
 
           <div class="form-group">
             <label for="input-clean-gt">Ảnh sạch đối chiếu — tùy chọn (để tính PSNR/SSIM &amp; ảnh sai khác ở Bước 2)</label>
             <input type="file" id="input-clean-gt" accept="image/png,image/jpeg,image/webp" />
+            <small class="muted">Để trống khi chụp nhiều góc bằng điện thoại. Chỉ dùng bản sạch của cùng khung hình để đo chất lượng.</small>
           </div>
 
           <div class="form-group inline-controls">
@@ -105,6 +106,7 @@
           </div>
 
           <div class="form-actions">
+            <button type="button" class="btn btn-outline" id="reset-alignment">Đặt lại thông số ghép</button>
             <button type="submit" class="btn btn-primary" id="btn-run-step1">
               Chạy Bước 1: Căn chỉnh &amp; Hợp nhất
             </button>
@@ -120,6 +122,7 @@
             <span id="step1-badge" class="badge">ACCEPTED</span>
           </div>
           <div class="header-actions">
+            <a class="btn btn-outline hidden" id="download-panorama" download="panorama.png">↓ Tải ảnh ghép</a>
             <button class="btn btn-warning hidden" id="btn-use-reference">
               Tiếp tục Bước 2 chỉ với ảnh tham chiếu
             </button>
@@ -130,6 +133,7 @@
         </div>
 
         <p id="step1-reason" class="reason-banner"></p>
+        <p class="muted" id="step1-summary"></p>
 
         <div class="stats-grid" id="step1-stats"></div>
 
@@ -222,6 +226,15 @@
           </div>
         </div>
 
+        <details class="card">
+          <summary>So sánh ảnh đầu vào và DnCNN bằng thanh trượt</summary>
+          <div class="wipe" id="restore-wipe">
+            <img id="wipe-deep" alt="Sau khi khử nhiễu bằng DnCNN" />
+            <img id="wipe-input" alt="Ảnh trước khử nhiễu" />
+            <span>Đầu vào</span><span>DnCNN</span>
+            <input type="range" min="0" max="100" value="50" id="wipe-position" aria-label="Ranh giới trước và sau khử nhiễu" />
+          </div>
+        </details>
         <!-- Synchronized ROI Zoom Crops -->
         <div class="card">
           <h3>Soi cùng một vùng chi tiết (Zoomed Detail ROI)</h3>
