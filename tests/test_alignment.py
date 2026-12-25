@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from pathlib import Path
 
 from studio.alignment import AlignmentResult, align_and_stitch
 from studio.config import InputValidationError
+from studio.image_io import load_rgb_image
 
 
 def test_align_three_overlapping_views_accepted(astronaut_views: list[np.ndarray]) -> None:
@@ -68,3 +70,23 @@ def test_invalid_image_count_raises() -> None:
         align_and_stitch([])
     with pytest.raises(InputValidationError):
         align_and_stitch([dummy, dummy, dummy, dummy])
+
+
+@pytest.mark.parametrize("detector", ["sift", "orb"])
+def test_panorama_preserves_reference_edges_and_uses_both_wings(detector):
+    folder = Path(__file__).resolve().parents[1] / "data/real_photos/desk_3view"
+    images = [load_rgb_image(path) for path in sorted(folder.glob("bottle_laptop*.png"))]
+    result = align_and_stitch(images, detector=detector)
+    assert result.status == "accepted"
+    assert result.valid_pixels.all()  # no black corner triangles
+    h, w = images[1].shape[:2]
+    out = result.merged_image
+    assert h * .85 <= out.shape[0] <= h
+    assert 1.6 * w < out.shape[1] < 2.4 * w
+    # Exact reference pixels on the screen AND keyboard, not a blend with a second exposure.
+    import cv2
+    patch = images[1][80:440, 235:565]
+    score = cv2.matchTemplate(out, patch, cv2.TM_CCOEFF_NORMED)
+    assert score.max() > .9999
+    for side, strip in [(0, slice(5, 155)), (2, slice(-155, -5))]:
+        assert cv2.matchTemplate(out, images[side][80:440, strip], cv2.TM_CCOEFF_NORMED).max() > .99

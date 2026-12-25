@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 
 from studio.config import InputValidationError, MAX_CANVAS_DIM
+from studio.panorama import compose_panorama, lateral_shift
 
 
 @dataclass
@@ -241,6 +242,9 @@ def align_and_stitch(
     inlier_panels: list[np.ndarray] = []
 
     homographies: dict[int, np.ndarray] = {ref_idx: np.eye(3, dtype=np.float64)}
+    shifts = {ref_idx: {"dx": 0, "dy": 0}}
+    lateral = rh >= 64 and rw >= 128 and all(img.shape == ref_img.shape for img in images)
+    high_distortion = False
     warped_quads: list[np.ndarray] = [
         np.array([[0, 0], [rw - 1, 0], [rw - 1, rh - 1], [0, rh - 1]], dtype=np.float32)
     ]
@@ -318,6 +322,13 @@ def align_and_stitch(
             continue
 
         homographies[idx] = H
+        if lateral:
+            shift = lateral_shift(pts_src, pts_ref, mask, (rh, rw))
+            if shift is not None:
+                shifts[idx] = shift
+                edges = np.linalg.norm(quad - np.roll(quad, -1, axis=0), axis=1)
+                stretch = float(np.max(edges / [rw, rh, rw, rh]))
+                high_distortion |= stretch > 1.25 or shift["layers"] > 1
         warped_quads.append(quad)
         overlaps.append(overlap_ratio)
 
@@ -352,6 +363,33 @@ def align_and_stitch(
             stats=stats,
             visuals=visuals,
         )
+
+    # A projective fit on the distant background can double the foreground.
+    # Keep RANSAC as the geometric gate, then select a compositing model.
+    stats["projection"] = "homography"
+    if high_distortion and len(shifts) == len(images):
+        dx = [pos["dx"] for pos in shifts.values()]
+        dy = [pos["dy"] for pos in shifts.values()]
+        if (len(set(np.sign(dx))) == len(dx) and rw + max(dx) - min(dx) <= MAX_CANVAS_DIM
+                and max(dy) - min(dy) < .20 * rh):
+            merged, warped, masks = compose_panorama(images, ref_idx, shifts)
+            stats.update(projection="translation_seam", offsets=[shifts[i] for i in range(len(images))])
+            visuals["warp_overlay"] = _build_warp_overlay_vis(warped, masks)
+            visuals["valid_mask"] = _build_valid_mask_vis(np.sum(np.array(masks) > 0, axis=0))
+            return AlignmentResult(
+                status="accepted",
+                reason=(
+                    f"Ghép ngang {len(images)} ảnh quanh ảnh #{ref_idx + 1}, giữ tỉ lệ gốc và tự cắt viền. "
+                    f"RANSAC xác nhận {total_inliers} cặp inlier. Phát hiện nguy cơ méo phối cảnh hoặc "
+                    "thị sai, hãy kiểm tra đường nối giữa các vật gần và xa."
+                ),
+                reference_index=ref_idx,
+                reference_image=ref_img.copy(),
+                merged_image=merged,
+                valid_pixels=np.ones(merged.shape[:2], dtype=bool),
+                stats=stats,
+                visuals=visuals,
+            )
 
     # Compute shared bounding canvas
     all_corners = np.vstack(warped_quads)
