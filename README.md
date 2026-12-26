@@ -8,11 +8,18 @@
 
 ## 1. Chuẩn bị
 
-Hướng dẫn chính dùng **Windows và PowerShell**. Dự án đã được kiểm thử với **Python 3.12**, PyTorch 2.7.1 bản CPU và Chromium. Cần Git để clone, Internet để cài thư viện và tải model lần đầu. Sau khi có đủ model, ứng dụng chạy ngoại tuyến.
+Hướng dẫn chính dùng **Windows và PowerShell** (kèm script `setup.sh` / `start.sh` cho **macOS và Linux**). Dự án đã được kiểm thử trên Windows với **Python 3.12**, PyTorch 2.7.1 bản CPU và Chromium.
 
-Ứng dụng chạy được bằng **CPU**, không yêu cầu RTX 4050. Dành vài GB trống cho thư viện và trọng số. RAM sử dụng phụ thuộc kích thước ảnh, đặc biệt khung ghép nhiều ảnh. Đóng các ứng dụng nặng nếu thiếu bộ nhớ. Nhóm chưa benchmark trên GPU thật hoặc máy khác.
+| Yêu cầu | Khuyến nghị | Ghi chú |
+|---|---|---|
+| **CPU / GPU** | CPU phổ thông (**không cần VGA rời / RTX 4050**) | Chạy 100% trên CPU; nếu có CUDA sẽ tự dùng FP16 và fallback CPU khi thiếu VRAM |
+| **Python** | **Python 3.12.x** | Tránh Python 3.13/3.14 hoặc ≤ 3.9 để không thiếu wheel `torch==2.7.1` / `numpy==2.2.6` |
+| **RAM** | Tối thiểu **8 GB** (khuyến nghị **16 GB**) | 8 GB đủ cho 3 model chính (đóng bớt tab nặng); 16 GB thoải mái khi bật thêm Restormer, Flare7K++, IS-Net và MobileSAM |
+| **Ổ cứng trống** | Khoảng **~4 GB** | `.venv` ~1,5–2 GB, 3 model chính ~1,2 GB, các model tùy chọn (`--restormer`, `--flare`, `--subject`) ~400 MB |
+| **Mạng** | Cần Internet lần đầu | Tải thư viện và model; sau đó chạy **100% ngoại tuyến** |
+| **Hệ điều hành** | Windows / macOS / Linux | Windows dùng `setup.cmd` / `start.cmd`; macOS & Linux dùng `bash setup.sh` / `bash start.sh` |
 
-Các lệnh dưới đây gọi trực tiếp Python trong môi trường ảo, vì vậy không cần chạy `Activate.ps1`. Chạy từng khối lệnh trong cùng cửa sổ PowerShell và chờ lệnh hiện tại hoàn tất trước khi sang bước tiếp theo.
+Các lệnh PowerShell dưới đây gọi trực tiếp Python trong môi trường ảo, vì vậy không cần chạy `Activate.ps1`. Chạy từng khối lệnh trong cùng cửa sổ PowerShell và chờ lệnh hiện tại hoàn tất trước khi sang bước tiếp theo.
 
 ## 2. Cài lần đầu trên máy mới
 
@@ -108,6 +115,21 @@ $env:STUDIO_RUNTIME_DIR="$PWD\.demo_runtime\manual"
 ```
 
 Riêng máy làm đồ án đã có môi trường `.venv-clean` từ `requirements.txt`, có thể thay `.venv` trong lệnh cuối bằng `.venv-clean`.
+
+### Chạy nhanh trên macOS / Linux
+
+```bash
+# Lần đầu: tạo .venv, cài thư viện và tải 3 model chính
+bash setup.sh
+
+# Tùy chọn: tải thêm mô hình mở rộng khi cần
+bash setup.sh --restormer --flare --subject
+
+# Khởi động web (mặc định cổng 8000; đổi cổng: bash start.sh 8001)
+bash start.sh
+```
+
+*(Script `.sh` chưa được chạy nghiệm thu trên máy macOS/Linux thật; trên máy Apple Silicon macOS script tự bỏ `--index-url` CPU của Linux để cài bản PyTorch chuẩn.)*
 
 ## 4. Thử toàn bộ quy trình trên trình duyệt
 
