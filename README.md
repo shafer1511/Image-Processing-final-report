@@ -12,9 +12,9 @@ Hướng dẫn chính dùng **Windows và PowerShell** (kèm script `setup.sh` /
 
 | Yêu cầu | Khuyến nghị | Ghi chú |
 |---|---|---|
-| **CPU / GPU** | CPU phổ thông (**không cần VGA rời / RTX 4050**) | Chạy 100% trên CPU; nếu có CUDA sẽ tự dùng FP16 và fallback CPU khi thiếu VRAM |
+| **CPU / GPU (VGA)** | **CPU đa nhân phổ thông** (không bắt buộc VGA/GPU rời) | Chạy đầy đủ trên CPU (PyTorch bản CPU); nếu máy có GPU NVIDIA hỗ trợ CUDA sẽ tự tăng tốc FP16 và tự fallback về CPU khi thiếu VRAM |
 | **Python** | **Python 3.12.x** | Tránh Python 3.13/3.14 hoặc ≤ 3.9 để không thiếu wheel `torch==2.7.1` / `numpy==2.2.6` |
-| **RAM** | Tối thiểu **8 GB** (khuyến nghị **16 GB**) | 8 GB đủ cho 3 model chính (đóng bớt tab nặng); 16 GB thoải mái khi bật thêm Restormer, Flare7K++, IS-Net và MobileSAM |
+| **RAM** | Tối thiểu **8 GB** (khuyến nghị **16 GB**) | 8 GB đủ chạy 3 model chính (nên đóng bớt tab/ứng dụng nặng); 16 GB chạy thoải mái hơn khi bật thêm Restormer, Flare7K++, IS-Net và MobileSAM |
 | **Ổ cứng trống** | Khoảng **~4 GB** | `.venv` ~1,5–2 GB, 3 model chính ~1,2 GB, các model tùy chọn (`--restormer`, `--flare`, `--subject`) ~400 MB |
 | **Mạng** | Cần Internet lần đầu | Tải thư viện và model; sau đó chạy **100% ngoại tuyến** |
 | **Hệ điều hành** | Windows / macOS / Linux | Windows dùng `setup.cmd` / `start.cmd`; macOS & Linux dùng `bash setup.sh` / `bash start.sh` |
@@ -143,8 +143,8 @@ bash start.sh
 
 1. **Căn chỉnh và ghép.** Tải 1–3 ảnh PNG/JPG/WEBP (hỗ trợ cả PNG grayscale 16-bit), mỗi ảnh tối đa 20 MB. Với 2–3 ảnh, chọn cùng cảnh và có vùng chồng lấp. Bấm **Chạy Bước 1**. Xem trạng thái `accepted` hoặc `rejected`, lý do và các tab cặp điểm trước/sau lọc, inlier, warp và pixel hợp lệ. Nếu bị từ chối, bấm **Tiếp tục Bước 2 chỉ với ảnh tham chiếu**. Ảnh đơn có trạng thái `single_passthrough`.
 2. **Phục hồi.** Sang Bước 2 để xem ảnh đầu vào, NLM hoặc Bilateral, DnCNN và kết quả **Ảnh thực tế**. Bấm lên ảnh đầu vào để dời vùng chi tiết ROI chung. Nếu có ảnh sạch cùng cảnh, tải ở Bước 1 để tính PSNR/SSIM và bản đồ sai khác. Khi không có ảnh đối chiếu hợp lệ, ứng dụng chỉ so trực quan.
-3. **Hiệu ứng chiều sâu.** Chọn **Ảnh thực tế**, DnCNN hoặc baseline rồi sang Bước 3. Ảnh tự tải lên không có bản sạch mặc định dùng **Ảnh thực tế**. Demo mẫu vẫn dùng DnCNN. Độ sâu được chuẩn hóa theo phân vị `[2%, 98%]` kèm nút **Gợi ý Otsu** cạnh thanh ngưỡng và bokeh nền chuẩn hóa chống lem màu quanh biên chủ thể. Ngoài chế độ **Theo bản đồ độ sâu (mặc định)**, khi đã tải `--subject` có thể chuyển sang **Tự động tách chủ thể (IS-Net)** (tự fallback về độ sâu nếu không tách rõ) hoặc **Chấm điểm chọn vật thể (MobileSAM)** (bấm chuột trái giữ chủ thể, chuột phải hoặc nút **− Loại nền** để loại vùng dính nền, tối đa 16 điểm). Xem depth map, mặt nạ mềm, đường biên và ảnh hiệu ứng. Điều chỉnh cường độ mờ, ngưỡng giữ nét, độ rộng chuyển tiếp, giảm bão hòa nền hoặc đảo vùng nét. Chạy lại Bước 2 sẽ yêu cầu tạo lại Bước 3.
-4. **Lưu và tìm kiếm.** Sang Bước 4, đặt tên và lưu cảnh. Mặc định lập chỉ mục từ `restored.png`. Nhập câu tiếng Việt hoặc tiếng Anh, ví dụ `nữ phi hành gia mặc đồ bảo hộ màu cam` hoặc `portrait of an astronaut in an orange suit`. Danh sách xếp theo cosine. Điểm quy đổi 0–100 trên giao diện chỉ dùng để trình bày.
+3. **Hiệu ứng chiều sâu.** Chọn **Ảnh thực tế**, DnCNN hoặc baseline rồi sang Bước 3. Ảnh tự tải lên không có bản sạch mặc định dùng **Ảnh thực tế**. Demo mẫu vẫn dùng DnCNN. Độ sâu được chuẩn hóa theo phân vị `[2%, 98%]` kèm nút **Gợi ý Otsu** cạnh thanh ngưỡng và bokeh nền chuẩn hóa chống lem màu quanh biên chủ thể. Ngoài chế độ **Theo bản đồ độ sâu (mặc định)**, khi đã tải `--subject` có thể chuyển sang **Tự động tách chủ thể (IS-Net)** (tự fallback về độ sâu nếu không tách rõ) hoặc **Chấm điểm chọn vật thể (MobileSAM)** (bấm chuột trái giữ chủ thể, chuột phải hoặc nút **− Loại nền** để loại vùng dính nền, tối đa 16 điểm). Xem depth map, mặt nạ mềm, ảnh minh họa vùng lấy nét (vùng giữ nét giữ sáng kèm viền xanh lam khử răng cưa, hậu cảnh làm mờ phủ tối kèm chú thích màu) và ảnh hiệu ứng. Điều chỉnh cường độ mờ, ngưỡng giữ nét, độ rộng chuyển tiếp, giảm bão hòa nền hoặc đảo vùng nét. Chạy lại Bước 2 sẽ yêu cầu tạo lại Bước 3.
+4. **Lưu và tìm kiếm.** Sang Bước 4, đặt tên và lưu cảnh (mặc định lập chỉ mục từ `restored.png`). Trên máy mới có kho trống, có thể bấm **Nạp kho ảnh thực tế (18 cảnh)** để thử tìm kiếm ngay trên 18 cảnh đời thực (offline, không cần chạy lại model), hoặc bấm **Nạp sẵn 4 cảnh mẫu vào kho**. Nhập câu tiếng Việt hoặc tiếng Anh, ví dụ `con tàu nhà hàng sáng đèn có cánh buồm trên sông ban đêm`, `nữ phi hành gia mặc đồ bảo hộ màu cam` hoặc `portrait of an astronaut in an orange suit`. Danh sách xếp theo cosine. Điểm quy đổi 0–100 trên giao diện chỉ dùng để trình bày.
 
 ### Cách chỉnh Bước 2 cho ảnh chụp
 
@@ -238,14 +238,16 @@ Hai tệp `restored.png` và `depth_effect.png` được lưu riêng. Kho dùng 
 ## 7. Cấu trúc dự án và phương pháp
 
 ```text
+setup.cmd / start.cmd         Script cài đặt và khởi chạy nhanh trên Windows
+setup.sh / start.sh           Script cài đặt và khởi chạy nhanh trên macOS / Linux
 studio/                       FastAPI và các module xử lý bốn bước
 static/                       Giao diện HTML, CSS, JavaScript
-scripts/                      Tải model, đánh giá, tạo tài liệu và đóng gói
+scripts/                      Tải model, đánh giá, tạo kho 18 cảnh, tài liệu và đóng gói
 tests/                        Kiểm thử core, API, kho và trình duyệt
 data/samples/                 Bốn cảnh mẫu và một trường hợp lỗi
-data/real_photos/              Bảy ảnh đã chọn và manifest Việt–Anh
+data/real_photos/             Bảy ảnh thật báo cáo, manifest Việt–Anh và multiview_tests/ (3 bộ ảnh test Bước 1)
 examples_output/verified/     Kết quả mẫu và đánh giá định lượng
-examples_output/real_photos/  Kết quả ảnh thật và kho năm cảnh
+examples_output/real_photos/  Kết quả ảnh thật, kho 5 cảnh báo cáo (collection.zip) và kho 18 cảnh thực tế (showcase_collection.zip)
 docs/                         SPEC, thông tin nhóm, report, slides, video
 models_cache/                 Tạo khi tải model, không đưa vào Git
 .demo_runtime/                Tạo khi chạy local, không đưa vào Git
@@ -255,8 +257,8 @@ models_cache/                 Tạo khi tải model, không đưa vào Git
 |---|---|---|
 | 1 | SIFT/ORB, Lowe, RANSAC, kiểm tra homography, ghép phối cảnh hoặc ghép ngang tự chọn đường nối | Ảnh ghép, trạng thái, cặp điểm và mặt nạ hợp lệ |
 | 2 | Bilateral/NLM, Color Blind DnCNN, lọc thích nghi, Restormer tùy chọn và nâng sáng ảnh thực tế | Ảnh đối chiếu, ROI, PSNR/SSIM khi có GT |
-| 3 | Depth Anything V2 Small và mặt nạ mềm | Độ sâu tương đối, biên và bokeh điều chỉnh được |
-| 4 | Multilingual SigLIP thống nhất cho ảnh/văn bản | Vector 768 chiều, tìm kiếm cosine Việt–Anh, export/import |
+| 3 | Depth Anything V2 Small (chuẩn hóa phân vị [2%, 98%], gợi ý Otsu), mặt nạ mềm, bokeh chống lem màu; tùy chọn tách chủ thể IS-Net & MobileSAM (ONNX) | Độ sâu tương đối, vùng lấy nét sáng/tối + viền xanh lam và ảnh bokeh |
+| 4 | Multilingual SigLIP thống nhất cho ảnh/văn bản | Vector 768 chiều, tìm kiếm cosine Việt–Anh, kho mẫu/18 cảnh thực tế, export/import |
 
 Bộ mẫu dẫn xuất từ ảnh của `scikit-image`. Nguồn và thông tin sử dụng từng ảnh được ghi trong [manifest mẫu](data/samples/manifest.json), gồm ảnh phi hành gia NASA, cà phê, tên lửa và mèo. Bảy ảnh thật do nhóm cung cấp đã được xoay theo EXIF và thu nhỏ để chạy thử. Repository chỉ chứa bộ ảnh đã chọn và minh chứng liên quan.
 
@@ -272,6 +274,7 @@ Kết quả ghi nhận trên **CPU, PyTorch 2.7.1+cpu**. Xem [verification.json]
 | Bảy ảnh thật, năm cảnh | Ba ảnh bàn học ghép `accepted`, 140/291 inlier, overlap tối thiểu 50,26%. |
 | Tìm kiếm ảnh thật | Đúng hạng 1 ở 5/5 câu tiếng Việt và 5/5 câu tiếng Anh trong kho riêng. |
 | Kiểm thử sau khi cập nhật ghép ảnh | Môi trường đầy đủ đạt 57 passed. Môi trường tối giản đạt 53 passed, 1 skipped vì thiếu Playwright. |
+| Kiểm thử tự động hiện tại | 109 passed (gồm căn chỉnh/đường nối panorama, khử nhiễu 2 tỉ lệ, Flare7K++, Restormer, Otsu/anti-halo bokeh, IS-Net/MobileSAM, lớp biên Bước 3, nạp kho 18 cảnh thực tế 6/6 Top-1 Việt–Anh, khôi phục kho sau sự cố và kiểm thử trình duyệt Playwright). |
 
 Ảnh bàn học dùng cạnh dài 720 px mỗi góc, bốn ảnh đơn dùng 1280 px. Bộ ảnh thật không có ảnh sạch nên PSNR/SSIM bằng `null`, dùng so sánh ROI để đánh giá. Trong bộ kết quả benchmark đã lưu, ảnh đưa vào Bước 3–4 là đầu ra DnCNN.
 
