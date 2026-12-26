@@ -754,6 +754,23 @@ async function handleSaveToArchive(ev) {
   }
 }
 
+async function handleSeedRealPhotos() {
+  showLoading("Đang nạp kho ảnh thực tế (18 cảnh) và lập chỉ mục SigLIP...");
+  try {
+    const res = await apiFetch("/api/archive/seed-real-photos", { method: "POST" });
+    showAlert(
+      "Đã nạp kho ảnh thực tế",
+      `Đã thêm ${res.added_ids.length} cảnh thực tế, bỏ qua ${res.skipped_ids.length} cảnh đã có. Kho hiện có ${res.archive_count} cảnh.`,
+      "success"
+    );
+    await refreshArchiveGallery();
+  } catch (err) {
+    showAlert("Lỗi nạp kho ảnh thực tế", err.message, "error", err.hint);
+  } finally {
+    hideLoading();
+  }
+}
+
 async function handleSeedSamples() {
   showLoading("Đang nạp và lập chỉ mục 4 cảnh mẫu vào bộ sưu tập...");
   try {
@@ -785,7 +802,7 @@ async function handleSearch(ev = null, { rethrow = false } = {}) {
     });
     const wrap = $("search-results-wrap");
     if (!data.results || data.results.length === 0) {
-      wrap.innerHTML = `<p class="muted">Kho ảnh hiện chưa có cảnh nào. Hãy lưu phiên hiện tại hoặc nhấn 'Nạp sẵn 4 cảnh mẫu vào kho'.</p>`;
+      wrap.innerHTML = `<p class="muted">Kho ảnh hiện chưa có cảnh nào. Hãy lưu phiên hiện tại hoặc nhấn 'Nạp kho ảnh thực tế (18 cảnh)' / 'Nạp sẵn 4 cảnh mẫu vào kho'.</p>`;
       return data;
     }
     wrap.innerHTML = data.results
@@ -1121,6 +1138,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("archive-add-form").addEventListener("submit", handleSaveToArchive);
+  $("btn-seed-real-photos").addEventListener("click", handleSeedRealPhotos);
   $("btn-seed-samples").addEventListener("click", handleSeedSamples);
   $("search-form").addEventListener("submit", handleSearch);
   $("btn-rebuild-index").addEventListener("click", handleRebuildIndex);

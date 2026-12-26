@@ -161,3 +161,36 @@ def test_error_scenarios_and_reference_recovery(tmp_path: Path, monkeypatch) -> 
     too_many = client.post("/api/session/start", files=files)
     assert too_many.status_code == 422
     assert too_many.json()["message"]
+
+
+def test_seed_real_photos_showcase_archive_and_bilingual_search(tmp_path: Path, monkeypatch) -> None:
+    client = _make_client(tmp_path, monkeypatch)
+
+    first = client.post("/api/archive/seed-real-photos")
+    assert first.status_code == 200, first.text
+    d1 = first.json()
+    assert len(d1["added_ids"]) == 18
+    assert d1["skipped_ids"] == []
+    assert d1["archive_count"] == 18
+
+    # Idempotent second call must not duplicate or re-add items.
+    second = client.post("/api/archive/seed-real-photos")
+    assert second.status_code == 200, second.text
+    d2 = second.json()
+    assert d2["added_ids"] == []
+    assert len(d2["skipped_ids"]) == 18
+    assert d2["archive_count"] == 18
+
+    q_vi = client.post(
+        "/api/archive/search",
+        json={"query": "con tàu nhà hàng sáng đèn có cánh buồm trên sông ban đêm", "top_k": 3},
+    )
+    assert q_vi.status_code == 200, q_vi.text
+    assert "real_illuminated_boat" in [h["item"]["item_id"] for h in q_vi.json()["results"]]
+
+    q_en = client.post(
+        "/api/archive/search",
+        json={"query": "front close-up of a blue car parked inside an indoor parking garage", "top_k": 3},
+    )
+    assert q_en.status_code == 200, q_en.text
+    assert "real_blue_car" in [h["item"]["item_id"] for h in q_en.json()["results"]]

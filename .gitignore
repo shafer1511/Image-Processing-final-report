@@ -50,6 +50,7 @@ examples_output/real_photos/archive/
 /examples_output/real_photos/**
 !/examples_output/real_photos/**/
 !/examples_output/real_photos/collection.zip
+!/examples_output/real_photos/showcase_collection.zip
 !/examples_output/real_photos/desk_3view/step1_inliers.png
 !/examples_output/real_photos/desk_3view/step1_merged.png
 !/examples_output/real_photos/desk_3view/step1_valid_mask.png

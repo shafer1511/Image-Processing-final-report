@@ -24,6 +24,7 @@ from studio.config import (
     DEPTH_MODEL_ID,
     InputValidationError,
     MAX_UPLOAD_BYTES,
+    PROJECT_ROOT,
     SAMPLES_DIR,
     SESSIONS_DIR,
     SIGLIP_MODEL_ID,
@@ -33,6 +34,8 @@ from studio.config import (
     ensure_runtime_dirs,
     get_device_info,
 )
+
+SHOWCASE_ARCHIVE_ZIP = PROJECT_ROOT / "examples_output" / "real_photos" / "showcase_collection.zip"
 from studio.depth_effects import (
     apply_depth_effect,
     estimate_depth,
@@ -845,6 +848,34 @@ async def api_archive_seed_samples() -> dict[str, Any]:
         "added_ids": added,
         "skipped_ids": skipped,
         "legacy_ids": legacy,
+        "archive_count": _ARCHIVE.count(),
+        "items": [_serialize_archive_item(it) for it in _ARCHIVE.list_items()],
+    }
+
+
+@app.post("/api/archive/seed-real-photos")
+async def api_archive_seed_real_photos() -> dict[str, Any]:
+    """Import the curated 18-scene real-photo showcase archive idempotently."""
+    if not SHOWCASE_ARCHIVE_ZIP.is_file():
+        raise InputValidationError(
+            "Chưa tìm thấy gói kho ảnh thực tế (showcase_collection.zip).",
+            code="showcase_bundle_missing",
+            hint="Chạy lệnh: python scripts/build_showcase_archive.py để tạo gói kho ảnh thực tế.",
+        )
+    bundle_ids: list[str] = []
+    with zipfile.ZipFile(SHOWCASE_ARCHIVE_ZIP, "r") as zf:
+        for member in sorted(zf.namelist()):
+            parts = Path(member).parts
+            if len(parts) == 3 and parts[0] == "items" and parts[2] == "meta.json":
+                bundle_ids.append(parts[1])
+    existing_ids = {it.item_id for it in _ARCHIVE.list_items()}
+    new_ids = [item_id for item_id in bundle_ids if item_id not in existing_ids]
+    skipped_ids = [item_id for item_id in bundle_ids if item_id in existing_ids]
+    if new_ids:
+        _ARCHIVE.import_zip(SHOWCASE_ARCHIVE_ZIP, rebuild=True)
+    return {
+        "added_ids": new_ids,
+        "skipped_ids": skipped_ids,
         "archive_count": _ARCHIVE.count(),
         "items": [_serialize_archive_item(it) for it in _ARCHIVE.list_items()],
     }

@@ -202,8 +202,10 @@ Mỗi cảnh tạo sáu PNG gồm đầu vào, DnCNN, lọc thích nghi, Restorm
 ![Kết quả ghép ngang tự động từ ba ảnh bàn học](examples_output/real_photos/desk_3view/step1_merged.png)
 
 - Ở Bước 1, chọn ba PNG trong [desk_3view](data/real_photos/desk_3view/) để thử ghép bàn học. Bốn cảnh còn lại trong [manifest](data/real_photos/manifest.json) là ảnh đơn độc lập.
-- Để thử tìm kiếm ngay, vào **Bước 4 → Nhập bộ sưu tập**, chọn [collection.zip của năm cảnh thật](examples_output/real_photos/collection.zip). Nhập vào một kho trống nếu muốn đối chiếu đúng bảng số liệu năm cảnh.
-- Thử câu `máy tính xách tay và các chai nước trên bàn gỗ` hoặc `a brightly lit bridge reflected in the river at night`.
+- Ba bộ ảnh kiểm thử ghép ngang/phối cảnh bổ sung đã được tách riêng trong [data/real_photos/multiview_tests/](data/real_photos/multiview_tests/): `study_desk_laptop_3view` (`accepted · homography`), `hallway_bench_3view` (`accepted · translation_seam`) và `lab_grid_door_3view` (ca lỗi `rejected` thực tế do ít vùng chồng lấp và họa tiết lưới lặp lại).
+- Để thử tìm kiếm đa cảnh phong phú ngay ở Bước 4, bấm nút **Nạp kho ảnh thực tế (18 cảnh)** (nạp ngoại tuyến từ [showcase_collection.zip](examples_output/real_photos/showcase_collection.zip), gồm 5 cảnh ảnh thật báo cáo, 2 cảnh ghép mới và 11 cảnh đời thực đa dạng).
+- Để đối chiếu đúng bảng số liệu năm cảnh của báo cáo, vào **Bước 4 → Nhập bộ sưu tập**, chọn [collection.zip của năm cảnh thật](examples_output/real_photos/collection.zip) vào một kho trống.
+- Thử câu `máy tính xách tay và các chai nước trên bàn gỗ`, `con tàu nhà hàng sáng đèn có cánh buồm trên sông ban đêm` hoặc `a brightly lit bridge reflected in the river at night`.
 - Có thể nhập [kho bốn cảnh mẫu](examples_output/verified/collection.zip), hoặc bấm **Nạp sẵn 4 cảnh mẫu vào kho** để chạy model và tạo lại các cảnh mẫu trên máy.
 
 ## 5. Lưu kết quả và chuyển bộ sưu tập sang máy khác
