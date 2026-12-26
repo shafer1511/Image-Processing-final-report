@@ -52,7 +52,7 @@ def _seam(left: np.ndarray, right: np.ndarray) -> np.ndarray:
     # A dark leading contour provides a natural cut for a foreground silhouette.
     edge = cv2.Sobel(cv2.GaussianBlur(gray, (3, 3), 0), cv2.CV_32F, 1, 0, ksize=3)
     cost = cost / (1 + np.abs(edge) * .05) - np.clip(-edge * .15, -15, 55)
-    cost += 60 * np.abs(np.linspace(0, 1, w) - .44)
+    cost += 45 * np.abs(np.linspace(0, 1, w) - .15)
     cost[:, int(w * .62):] = np.inf
     back = np.zeros((h, w), np.int8)
     for row in range(1, h):

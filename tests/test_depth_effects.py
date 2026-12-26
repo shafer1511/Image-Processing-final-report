@@ -10,6 +10,7 @@ import numpy as np
 from studio.depth_effects import (
     DepthEffectResult,
     _normalize_depth,
+    _render_boundary_overlay,
     apply_depth_effect,
     estimate_depth,
     suggest_focus_threshold,
@@ -140,3 +141,45 @@ def test_portrait_bokeh_prevents_foreground_color_bleeding() -> None:
     bg_near = near_ring & (res.soft_mask < 0.01)
     assert np.any(bg_near)
     assert float(res.effect_image[..., 0][bg_near].max()) < 10.0
+
+
+def test_boundary_overlay_dims_background_hides_border_and_filters_speckles() -> None:
+    img = np.full((200, 240, 3), 180, dtype=np.uint8)
+    depth = np.zeros((200, 240), dtype=np.float32)
+    # Strong depth discontinuity strictly inside the unselected background.
+    depth[:, 40:80] = 0.8
+
+    soft_mask = np.zeros((200, 240), dtype=np.float32)
+    # Foreground rectangle touching bottom and right frame edges.
+    soft_mask[80:, 100:] = 1.0
+    # Tiny 3x3 isolated foreground speckle that should be filtered out.
+    soft_mask[20:23, 20:23] = 1.0
+
+    vis = _render_boundary_overlay(img, depth, soft_mask)
+    assert vis.shape == img.shape
+    assert vis.dtype == np.uint8
+
+    fg_mean = float(vis[110:180, 130:220].mean())
+    bg_mean = float(vis[10:60, 100:200].mean())
+    assert fg_mean > bg_mean + 40.0
+
+    # No cyan outline hugging the outer frame borders where foreground touches the viewport edge.
+    bottom_border = vis[199, 120:220].astype(np.int16)
+    right_border = vis[100:180, 239].astype(np.int16)
+    assert int((bottom_border[:, 2] - bottom_border[:, 0]).max()) < 40
+    assert int((right_border[:, 2] - right_border[:, 0]).max()) < 40
+
+    # Internal foreground/background cut must draw crisp cyan pixels.
+    internal_cut = vis[78:83, 120:220]
+    cyan_cut = (internal_cut[..., 0] < 90) & (internal_cut[..., 1] > 160) & (internal_cut[..., 2] > 180)
+    assert np.any(cyan_cut)
+
+    # Tiny 3x3 speckle must not produce any cyan contour pixels.
+    speckle_zone = vis[15:28, 15:28]
+    cyan_speckle = (speckle_zone[..., 0] < 90) & (speckle_zone[..., 1] > 160) & (speckle_zone[..., 2] > 180)
+    assert not np.any(cyan_speckle)
+
+    # Background depth discontinuity must not produce stray violet Canny(depth) edges.
+    depth_zone = vis[10:60, 38:43].astype(np.int16)
+    violet_marks = (depth_zone[..., 0] > depth_zone[..., 1] + 20) & (depth_zone[..., 2] > depth_zone[..., 1] + 40)
+    assert not np.any(violet_marks)

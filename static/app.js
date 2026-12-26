@@ -640,6 +640,17 @@ async function performStep3(silent, sid, version) {
     $("img-s3-depth").src = data.depth_vis_url;
     $("img-s3-mask").src = data.soft_mask_vis_url;
     $("img-s3-boundary").src = data.boundary_vis_url;
+    const boundaryTitleEl = $("s3-boundary-title");
+    const boundaryLegendEl = $("s3-boundary-legend");
+    if (boundaryTitleEl && boundaryLegendEl) {
+      if (data.effective_subject_mode === "auto" || data.effective_subject_mode === "points") {
+        boundaryTitleEl.textContent = "Chủ thể được chọn & Biên đối tượng";
+        boundaryLegendEl.textContent = "Sáng + viền xanh: chủ thể giữ nét · Vùng tối: hậu cảnh làm mờ";
+      } else {
+        boundaryTitleEl.textContent = "Vùng lấy nét theo độ sâu & Biên";
+        boundaryLegendEl.textContent = "Sáng + viền xanh: vùng giữ nét · Vùng tối: hậu cảnh làm mờ";
+      }
+    }
 
     $("dl-restored").href = data.restored_url;
     $("dl-effect").href = data.depth_effect_url;

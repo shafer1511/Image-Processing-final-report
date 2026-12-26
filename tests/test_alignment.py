@@ -81,10 +81,30 @@ def test_panorama_preserves_reference_edges_and_uses_both_wings(detector, desk_v
     out = result.merged_image
     assert h * .85 <= out.shape[0] <= h
     assert 1.6 * w < out.shape[1] < 2.4 * w
-    # Exact reference pixels on the screen AND keyboard, not a blend with a second exposure.
+    # Exact reference pixels on the screen AND strong preservation into the right keyboard/palmrest
+    # (accounting for the broad low-frequency illumination blend near the outer seam).
     import cv2
     patch = images[1][80:440, 235:565]
     score = cv2.matchTemplate(out, patch, cv2.TM_CCOEFF_NORMED)
     assert score.max() > .9999
+    right_patch = images[1][80:440, 235:625]
+    assert cv2.matchTemplate(out, right_patch, cv2.TM_CCOEFF_NORMED).max() > .985
+    kb_right_patch = images[1][280:460, 235:640]
+    assert cv2.matchTemplate(out, kb_right_patch, cv2.TM_CCOEFF_NORMED).max() > .92
     for side, strip in [(0, slice(5, 155)), (2, slice(-155, -5))]:
         assert cv2.matchTemplate(out, images[side][80:440, strip], cv2.TM_CCOEFF_NORMED).max() > .99
+
+
+def test_seam_prefers_outer_corridor_over_interior_mismatch() -> None:
+    from studio.panorama import _seam
+
+    h, w = 240, 200
+    left = np.full((h, w, 3), 140, dtype=np.uint8)
+    right = np.full((h, w, 3), 140, dtype=np.uint8)
+    # Introduce an equal-luminance color mismatch deep inside the reference interior
+    # (avoids artificial dark-edge silhouette snapping while testing the outer-corridor prior).
+    left[:, 75:125] = (180, 140, 140)
+    right[:, 75:125] = (140, 180, 140)
+    path = _seam(left, right)
+    assert path.shape == (h,)
+    assert float(np.median(path)) < 0.25 * w

@@ -162,24 +162,57 @@ def _build_subject_soft_mask(
     return np.clip(refined, 0.0, 1.0).astype(np.float32)
 
 
+def _filter_small_components(mask_u8: np.ndarray, min_area: int) -> np.ndarray:
+    """Remove tiny isolated foreground islands and fill tiny background holes."""
+    num_fg, labels_fg, stats_fg, _ = cv2.connectedComponentsWithStats(
+        (mask_u8 > 0).astype(np.uint8), connectivity=8
+    )
+    cleaned = np.zeros_like(mask_u8)
+    for idx in range(1, num_fg):
+        if stats_fg[idx, cv2.CC_STAT_AREA] >= min_area:
+            cleaned[labels_fg == idx] = 255
+
+    num_bg, labels_bg, stats_bg, _ = cv2.connectedComponentsWithStats(
+        (cleaned == 0).astype(np.uint8), connectivity=8
+    )
+    for idx in range(1, num_bg):
+        if stats_bg[idx, cv2.CC_STAT_AREA] < min_area:
+            cleaned[labels_bg == idx] = 255
+    return np.ascontiguousarray(cleaned, dtype=np.uint8)
+
+
 def _render_boundary_overlay(
     image: np.ndarray,
     depth_map: np.ndarray,
     soft_mask: np.ndarray,
 ) -> np.ndarray:
-    base = np.clip(image.astype(np.float32) * 0.85, 0, 255).astype(np.uint8)
+    del depth_map  # Signature preserved for compatibility; avoid noisy stray depth edges.
+    h, w = image.shape[:2]
+    img_f = image.astype(np.float32)
+    focus = np.clip(soft_mask, 0.0, 1.0)[..., None]
+    tint = np.array([15.0, 23.0, 42.0], dtype=np.float32)
+    bg_dim = img_f * 0.40 + tint * 0.22
+    out = np.clip(np.round(img_f * focus + bg_dim * (1.0 - focus)), 0, 255).astype(np.uint8)
+
     binary = (soft_mask >= 0.5).astype(np.uint8) * 255
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
-    fg_boundary = cv2.morphologyEx(binary, cv2.MORPH_GRADIENT, kernel)
-    fg_boundary = cv2.dilate(fg_boundary, kernel, iterations=1)
+    ksize = min(7, max(3, (min(h, w) // 180) | 1))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ksize, ksize))
+    cleaned = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
+    cleaned = cv2.morphologyEx(cleaned, cv2.MORPH_CLOSE, kernel)
+    min_area = max(48, int(0.0008 * h * w))
+    cleaned = _filter_small_components(cleaned, min_area)
 
-    depth_u8 = np.clip(np.round(depth_map * 255.0), 0, 255).astype(np.uint8)
-    depth_edges = cv2.Canny(depth_u8, 35, 100)
-
-    # Secondary depth discontinuities in soft violet, primary subject boundary in bright cyan
-    base[depth_edges > 0] = (168, 85, 247)
-    base[fg_boundary > 0] = (34, 211, 238)
-    return base
+    thick = max(2, min(h, w) // 320)
+    pad = thick + 8
+    padded = cv2.copyMakeBorder(cleaned, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
+    contours, _ = cv2.findContours(padded, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    if contours:
+        shifted = [cnt - np.array([[[pad, pad]]], dtype=cnt.dtype) for cnt in contours]
+        halo_layer = out.copy()
+        cv2.drawContours(halo_layer, shifted, -1, (10, 18, 32), thickness=thick + 2, lineType=cv2.LINE_AA)
+        out = cv2.addWeighted(halo_layer, 0.50, out, 0.50, 0)
+        cv2.drawContours(out, shifted, -1, (34, 211, 238), thickness=thick, lineType=cv2.LINE_AA)
+    return out
 
 
 def _apply_portrait_bokeh(
