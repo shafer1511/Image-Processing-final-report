@@ -343,3 +343,28 @@ def test_glare_roi_export_invalidation_and_independent_denoising(client, monkeyp
     off = client.post(base + "/restore", json=params).json()
     assert off["before_glare_url"] is None
     assert client.get(one["before_glare_url"]).json()["error"] == "media_not_found"
+
+
+def test_decode_16bit_grayscale_png():
+    from PIL import Image
+    from studio.image_io import decode_image_bytes
+
+    buf = io.BytesIO()
+    arr = np.full((64, 64), 32768, dtype=np.uint16)
+    Image.fromarray(arr).save(buf, format="PNG")
+    decoded = decode_image_bytes(buf.getvalue(), filename="gray16.png")
+    assert decoded.shape == (64, 64, 3)
+    assert decoded.dtype == np.uint8
+    assert 126.0 <= float(decoded.mean()) <= 130.0
+
+
+def test_depth_api_returns_suggested_threshold(client):
+    sid = client.post("/api/session/start", data={"sample_id": "cat_single"}).json()["session_id"]
+    base = f"/api/session/{sid}"
+    assert client.post(base + "/restore", json={}).status_code == 200
+    resp = client.post(base + "/depth", json={})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert "suggested_threshold" in data
+    assert isinstance(data["suggested_threshold"], float)
+    assert 0.15 <= data["suggested_threshold"] <= 0.85

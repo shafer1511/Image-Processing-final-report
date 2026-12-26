@@ -10,6 +10,8 @@ const state = {
   depthVersion: 0,
   depthQueue: Promise.resolve(),
   depthPending: false,
+  subjectPoints: [],
+  subjectPointLabel: 1,
   lastArchivedId: null,
 };
 
@@ -82,6 +84,22 @@ async function refreshStatus() {
       ? "Tùy chọn, chạy chậm hơn trên CPU. Chọn Chỉ khử nhiễu để so ở độ sáng gốc."
       : "Chưa có mô hình tùy chọn. Chạy python -m scripts.download_models --restormer rồi tải lại trang.";
     const readyCount = [m.dncnn, m.depth_anything, m.siglip_multilingual].filter(Boolean).length;
+    const modeSelect = $("depth-subject-mode");
+    const autoOpt = modeSelect.querySelector('[value="auto"]');
+    const pointsOpt = modeSelect.querySelector('[value="points"]');
+    if (autoOpt) autoOpt.disabled = !m.isnet_subject;
+    if (pointsOpt) pointsOpt.disabled = !m.mobilesam_subject;
+    if ((modeSelect.value === "auto" && !m.isnet_subject) || (modeSelect.value === "points" && !m.mobilesam_subject)) {
+      modeSelect.value = "depth";
+    }
+    const missingSubjects = [];
+    if (!m.isnet_subject) missingSubjects.push("IS-Net");
+    if (!m.mobilesam_subject) missingSubjects.push("MobileSAM");
+    $("subject-model-status").textContent =
+      missingSubjects.length === 0
+        ? "IS-Net & MobileSAM đã sẵn sàng (chạy offline trên CPU)."
+        : `Chưa có mô hình tách chủ thể (${missingSubjects.join(", ")}). Chạy python -m scripts.download_models --subject rồi tải lại trang.`;
+    syncSubjectControls();
     const modPill = $("pill-models");
     modPill.textContent = `Cache chính (ước tính): ${readyCount}/3`;
     modPill.title = `Thiếu cache trên đĩa: ${Object.keys(m).filter(k => !m[k]).join(", ") || "không"}. Mô hình đã nạp trong RAM vẫn dùng được. File cache chưa bảo đảm nạp thành công.`;
@@ -481,14 +499,94 @@ async function handleRoiClick(ev) {
 }
 
 /* ======================== STEP 3: DEPTH EFFECTS ======================== */
+function getStep3SourceUrl() {
+  if (!state.step2) return "";
+  const src = $("step2-forward-source").value;
+  if (src === "photo") return state.step2.photo_url || "";
+  if (src === "baseline") return state.step2.baseline_url || "";
+  if (src === "restormer") return state.step2.restormer_url || "";
+  return state.step2.deep_url || "";
+}
+
+function renderSubjectPins() {
+  const pins = $("subject-picker-pins");
+  pins.innerHTML = "";
+  state.subjectPoints.forEach(([x, y, label]) => {
+    const pin = document.createElement("span");
+    pin.className = `subject-pin ${label === 1 ? "subject-pin-keep" : "subject-pin-omit"}`;
+    pin.style.left = `${x * 100}%`;
+    pin.style.top = `${y * 100}%`;
+    pin.textContent = label === 1 ? "+" : "−";
+    pins.appendChild(pin);
+  });
+}
+
+function syncSubjectControls() {
+  const modeEl = $("depth-subject-mode");
+  if (!modeEl) return;
+  const mode = modeEl.value;
+  const depthActive = mode === "depth" || state.step3?.effective_subject_mode === "fallback";
+  $("depth-thresh").disabled = !depthActive;
+
+  const btnAuto = $("btn-auto-thresh");
+  if (depthActive && typeof state.step3?.suggested_threshold === "number") {
+    const val = state.step3.suggested_threshold.toFixed(2);
+    btnAuto.dataset.value = val;
+    btnAuto.textContent = `Gợi ý Otsu (${val})`;
+    btnAuto.classList.remove("hidden");
+  } else {
+    btnAuto.classList.add("hidden");
+  }
+
+  const hasPoints = state.subjectPoints.length > 0;
+  if (!hasPoints) state.subjectPointLabel = 1;
+  const isPoints = mode === "points";
+  $("subject-picker-panel").classList.toggle("hidden", !isPoints);
+  if (isPoints) {
+    const url = getStep3SourceUrl();
+    const imgEl = $("subject-picker-img");
+    if (url && imgEl.getAttribute("src") !== url) {
+      imgEl.src = url;
+    }
+    renderSubjectPins();
+  }
+  $("btn-point-keep").className = `btn ${state.subjectPointLabel === 1 ? "btn-primary" : "btn-outline"} btn-xs`;
+  $("btn-point-omit").className = `btn ${state.subjectPointLabel === 0 ? "btn-primary" : "btn-outline"} btn-xs`;
+  $("btn-point-omit").disabled = !hasPoints;
+  $("btn-point-undo").disabled = !hasPoints;
+  $("btn-point-undo").textContent = `Hoàn tác (${state.subjectPoints.length}/16)`;
+  $("btn-point-clear").disabled = !hasPoints;
+}
+
+function addSubjectPoint(ev, label) {
+  const imgEl = $("subject-picker-img");
+  const rect = imgEl.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  if (state.subjectPoints.length >= 16) {
+    showAlert("Đã đạt giới hạn điểm", "MobileSAM hỗ trợ tối đa 16 điểm chọn. Hãy hoàn tác bớt điểm cũ trước khi thêm điểm mới.", "info");
+    return;
+  }
+  if (label === 0 && state.subjectPoints.length === 0) return;
+  const x = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+  const y = Math.min(1, Math.max(0, (ev.clientY - rect.top) / rect.height));
+  state.subjectPoints.push([x, y, label]);
+  syncSubjectControls();
+  runStep3(true);
+}
+
 function resetDepthUI() {
   clearTimeout(state.depthTimer);
   state.depthVersion++;
   state.depthPending = false;
   state.step3 = null;
+  state.subjectPoints = [];
+  state.subjectPointLabel = 1;
   $("step3-results").classList.add("hidden");
   $("btn-goto-step4").classList.add("hidden");
+  $("btn-auto-thresh").classList.add("hidden");
+  $("step3-subject-note").classList.add("hidden");
   $("btn-archive-save").disabled = true;
+  syncSubjectControls();
 }
 
 function runStep3(silent = false) {
@@ -505,6 +603,18 @@ function runStep3(silent = false) {
 
 async function performStep3(silent, sid, version) {
   if (!state.sessionId) return;
+  const subjectMode = $("depth-subject-mode").value;
+  if (subjectMode === "points" && state.subjectPoints.length === 0) {
+    state.depthPending = false;
+    syncSubjectControls();
+    if (!silent) hideLoading();
+    showAlert(
+      "Chưa có điểm chọn chủ thể",
+      "Hãy bấm chuột trái lên vật thể cần giữ nét trên ảnh bên dưới để MobileSAM tách chủ thể.",
+      "info"
+    );
+    return;
+  }
   if (!silent) showLoading("Đang ước lượng độ sâu (Depth-Anything-V2-Small) và áp hiệu ứng...");
   try {
     const body = {
@@ -514,6 +624,8 @@ async function performStep3(silent, sid, version) {
       feather_width: parseFloat($("depth-feather").value),
       bg_desaturate: parseFloat($("depth-desat").value) / 100.0,
       invert_focus: $("depth-invert").checked,
+      subject_mode: subjectMode,
+      subject_points: subjectMode === "points" ? state.subjectPoints : [],
     };
     const data = await apiFetch(`/api/session/${sid}/depth`, {
       method: "POST",
@@ -533,7 +645,17 @@ async function performStep3(silent, sid, version) {
     $("dl-effect").href = data.depth_effect_url;
     $("dl-session-zip").href = `/api/session/${state.sessionId}/export`;
 
+    const noteEl = $("step3-subject-note");
+    if (data.subject_note) {
+      noteEl.textContent = data.subject_note;
+      noteEl.classList.remove("hidden");
+    } else {
+      noteEl.textContent = "";
+      noteEl.classList.add("hidden");
+    }
+
     $("btn-goto-step4").classList.remove("hidden");
+    syncSubjectControls();
     $("btn-archive-save").disabled = false;
     if (!silent) {
       showAlert("Bước 3 hoàn tất", "Đã tạo bản đồ độ sâu, vùng chọn mềm, biên đối tượng và lưu tách biệt ảnh phục hồi + ảnh có hiệu ứng.", "success");
@@ -743,6 +865,9 @@ function resetProcessingControls() {
   $("synthetic-sigma-val").textContent = "0";
   $("step2-forward-source").value = "deep";
 
+  $("depth-subject-mode").value = "depth";
+  state.subjectPoints = [];
+  state.subjectPointLabel = 1;
   $("depth-blur").value = "16";
   $("depth-blur-val").textContent = "16";
   $("depth-thresh").value = "0.50";
@@ -752,6 +877,7 @@ function resetProcessingControls() {
   $("depth-desat").value = "15";
   $("depth-desat-val").textContent = "15%";
   $("depth-invert").checked = false;
+  syncSubjectControls();
 }
 
 async function runAstronautDemo() {
@@ -880,6 +1006,13 @@ document.addEventListener("DOMContentLoaded", () => {
     $("depth-thresh-val").textContent = parseFloat(e.target.value).toFixed(2);
     scheduleDepthUpdate();
   });
+  $("btn-auto-thresh").addEventListener("click", () => {
+    const val = $("btn-auto-thresh").dataset.value;
+    if (!val) return;
+    $("depth-thresh").value = val;
+    $("depth-thresh-val").textContent = parseFloat(val).toFixed(2);
+    runStep3(true);
+  });
   $("depth-feather").addEventListener("input", (e) => {
     $("depth-feather-val").textContent = parseFloat(e.target.value).toFixed(2);
     scheduleDepthUpdate();
@@ -889,6 +1022,39 @@ document.addEventListener("DOMContentLoaded", () => {
     scheduleDepthUpdate();
   });
   $("depth-invert").addEventListener("change", () => scheduleDepthUpdate());
+  $("depth-subject-mode").addEventListener("change", () => {
+    syncSubjectControls();
+    if (state.step2 && ($("depth-subject-mode").value !== "points" || state.subjectPoints.length > 0)) {
+      runStep3(false);
+    }
+  });
+  $("btn-point-keep").addEventListener("click", () => {
+    state.subjectPointLabel = 1;
+    syncSubjectControls();
+  });
+  $("btn-point-omit").addEventListener("click", () => {
+    if (state.subjectPoints.length === 0) return;
+    state.subjectPointLabel = 0;
+    syncSubjectControls();
+  });
+  $("btn-point-undo").addEventListener("click", () => {
+    if (state.subjectPoints.length === 0) return;
+    state.subjectPoints.pop();
+    syncSubjectControls();
+    if (state.subjectPoints.length > 0) runStep3(true);
+  });
+  $("btn-point-clear").addEventListener("click", () => {
+    state.subjectPoints = [];
+    state.subjectPointLabel = 1;
+    syncSubjectControls();
+  });
+  $("subject-picker-img").addEventListener("click", (ev) => {
+    addSubjectPoint(ev, state.subjectPointLabel);
+  });
+  $("subject-picker-img").addEventListener("contextmenu", (ev) => {
+    ev.preventDefault();
+    addSubjectPoint(ev, 0);
+  });
 
   $("upload-form").addEventListener("submit", async (ev) => {
     ev.preventDefault();

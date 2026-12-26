@@ -45,6 +45,9 @@ def decode_image_bytes(
     try:
         with Image.open(io.BytesIO(raw)) as pil_img:
             pil_img = ImageOps.exif_transpose(pil_img)
+            if pil_img.mode.startswith("I;16") or pil_img.mode == "I":
+                arr16 = np.clip(np.asarray(pil_img, dtype=np.int64), 0, 65535).astype(np.uint16)
+                pil_img = Image.fromarray((arr16 >> 8).astype(np.uint8), mode="L")
             rgb = pil_img.convert("RGB")
             arr = np.asarray(rgb, dtype=np.uint8)
     except (UnidentifiedImageError, OSError, ValueError) as exc:

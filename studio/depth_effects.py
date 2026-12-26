@@ -57,6 +57,47 @@ class DepthEffectResult:
     soft_mask: np.ndarray
 
 
+def _normalize_depth(depth: np.ndarray) -> np.ndarray:
+    """Normalize relative depth robustly using [2%, 98%] percentiles with min/max fallback."""
+    d = np.asarray(depth, dtype=np.float32)
+    p_lo, p_hi = np.percentile(d, [2.0, 98.0])
+    p_lo_f, p_hi_f = float(p_lo), float(p_hi)
+    if p_hi_f - p_lo_f >= 1e-6:
+        return np.clip((d - p_lo_f) / (p_hi_f - p_lo_f), 0.0, 1.0).astype(np.float32)
+    d_min = float(d.min())
+    d_max = float(d.max())
+    if d_max - d_min < 1e-6:
+        return np.full(d.shape, 0.5, dtype=np.float32)
+    return np.clip((d - d_min) / (d_max - d_min), 0.0, 1.0).astype(np.float32)
+
+
+def suggest_focus_threshold(depth_map: np.ndarray) -> float:
+    """Suggest a focus threshold using Otsu clustering clamped to [p20, p85] and slider bounds."""
+    d = np.clip(np.asarray(depth_map, dtype=np.float32), 0.0, 1.0)
+    depth_u8 = np.clip(np.round(d * 255.0), 0, 255).astype(np.uint8)
+    hist = np.bincount(depth_u8.ravel(), minlength=256).astype(np.float64)
+    total = float(hist.sum())
+    otsu_norm = 0.5
+    if total > 0.0:
+        bins = np.arange(256, dtype=np.float64)
+        w0 = np.cumsum(hist)
+        w1 = total - w0
+        sum_all = float(np.dot(bins, hist))
+        sum0 = np.cumsum(bins * hist)
+        denom = w0 * w1
+        valid = denom > 0.0
+        if np.any(valid):
+            var_between = np.zeros(256, dtype=np.float64)
+            var_between[valid] = (total * sum0[valid] - sum_all * w0[valid]) ** 2 / denom[valid]
+            max_var = float(var_between.max())
+            # Average tied maxima so flat valleys between discrete clusters split at the midpoint.
+            best_bins = np.flatnonzero(var_between >= max_var * (1.0 - 1e-12))
+            otsu_norm = float(best_bins.mean()) / 255.0
+    lo, hi = np.percentile(d, [20.0, 85.0])
+    clamped = float(np.clip(otsu_norm, float(lo), float(hi)))
+    return float(np.clip(clamped, 0.15, 0.85))
+
+
 def estimate_depth(image: np.ndarray) -> np.ndarray:
     """Estimate relative depth normalized to float32 [0.0, 1.0] (1.0 = nearest foreground)."""
     h, w = image.shape[:2]
@@ -78,11 +119,7 @@ def estimate_depth(image: np.ndarray) -> np.ndarray:
                 pred = pred.unsqueeze(1)
             resized = F.interpolate(pred.float(), size=(h, w), mode="bicubic", align_corners=False)
             depth = resized.squeeze().cpu().numpy().astype(np.float32)
-        d_min = float(depth.min())
-        d_max = float(depth.max())
-        if d_max - d_min < 1e-6:
-            return np.full((h, w), 0.5, dtype=np.float32)
-        return np.clip((depth - d_min) / (d_max - d_min), 0.0, 1.0).astype(np.float32)
+        return _normalize_depth(depth)
 
     try:
         return _run_on(device)
@@ -107,6 +144,21 @@ def _build_soft_mask(
     # Edge-preserving feather smoothing so transitions stay soft without jagged halos
     refined = cv2.bilateralFilter(raw_alpha, d=9, sigmaColor=0.25, sigmaSpace=9.0)
     refined = cv2.GaussianBlur(refined, (5, 5), sigmaX=1.2)
+    return np.clip(refined, 0.0, 1.0).astype(np.float32)
+
+
+def _build_subject_soft_mask(
+    subject_mask: np.ndarray,
+    feather_width: float,
+    invert_focus: bool,
+) -> np.ndarray:
+    subj = np.clip(np.asarray(subject_mask, dtype=np.float32), 0.0, 1.0)
+    alpha = np.clip((subj - 0.12) / 0.76, 0.0, 1.0).astype(np.float32)
+    if invert_focus:
+        alpha = 1.0 - alpha
+    base_sigma = max(0.65, min(alpha.shape[:2]) / 600.0)
+    sigma = base_sigma * (0.5 + float(np.clip(feather_width, 0.02, 0.50)) * 2.5)
+    refined = cv2.GaussianBlur(alpha, (0, 0), sigmaX=sigma, sigmaY=sigma)
     return np.clip(refined, 0.0, 1.0).astype(np.float32)
 
 
@@ -135,6 +187,7 @@ def _apply_portrait_bokeh(
     soft_mask: np.ndarray,
     blur_strength: float,
     bg_desaturate: float,
+    depth_map: np.ndarray | None = None,
 ) -> np.ndarray:
     strength = float(np.clip(blur_strength, 0.0, 40.0))
     desat = float(np.clip(bg_desaturate, 0.0, 0.90))
@@ -147,11 +200,25 @@ def _apply_portrait_bokeh(
     if strength > 0.1:
         sigma_mid = max(0.6, strength * 0.30)
         sigma_far = max(1.2, strength * 0.68)
-        mid_blur = cv2.GaussianBlur(img_f, (0, 0), sigmaX=sigma_mid, sigmaY=sigma_mid)
-        far_blur = cv2.GaussianBlur(img_f, (0, 0), sigmaX=sigma_far, sigmaY=sigma_far)
-        # Progressive bokeh: deeper background transitions smoothly from mid_blur -> far_blur
-        far_weight = np.clip((0.55 - soft_mask) / 0.55, 0.0, 1.0)[..., None]
-        bg_f = mid_blur * (1.0 - far_weight) + far_blur * far_weight
+        bg_mask = (1.0 - soft_mask).astype(np.float32)
+        bg_weighted = img_f * bg_mask[..., None]
+
+        def _norm_blur(sigma: float) -> np.ndarray:
+            num = cv2.GaussianBlur(bg_weighted, (0, 0), sigmaX=sigma, sigmaY=sigma)
+            den = cv2.GaussianBlur(bg_mask, (0, 0), sigmaX=sigma, sigmaY=sigma)[..., None]
+            return np.where(den > 1e-4, num / np.maximum(den, 1e-4), img_f)
+
+        mid_blur = _norm_blur(sigma_mid)
+        far_blur = _norm_blur(sigma_far)
+        if depth_map is not None:
+            depth_far = np.clip(1.0 - depth_map, 0.0, 1.0)[..., None]
+            bg_f = mid_blur * (1.0 - depth_far) + far_blur * depth_far
+            dist_weight = 0.55 + 0.45 * depth_far
+            bg_f = bg_f * dist_weight + img_f * (1.0 - dist_weight)
+        else:
+            # Progressive bokeh: deeper background transitions smoothly from mid_blur -> far_blur
+            far_weight = np.clip((0.55 - soft_mask) / 0.55, 0.0, 1.0)[..., None]
+            bg_f = mid_blur * (1.0 - far_weight) + far_blur * far_weight
 
     if desat > 0.001:
         luma = (0.299 * bg_f[..., 0] + 0.587 * bg_f[..., 1] + 0.114 * bg_f[..., 2])[..., None]
@@ -170,18 +237,31 @@ def apply_depth_effect(
     feather_width: float = 0.18,
     invert_focus: bool = False,
     bg_desaturate: float = 0.15,
+    subject_mask: np.ndarray | None = None,
 ) -> DepthEffectResult:
     """Generate depth visualization, soft mask, object boundary, and depth-aware portrait image."""
     if depth_map.shape[:2] != image.shape[:2]:
         depth_map = cv2.resize(depth_map, (image.shape[1], image.shape[0]), interpolation=cv2.INTER_LINEAR)
 
     depth_norm = np.clip(depth_map.astype(np.float32), 0.0, 1.0)
-    soft_mask = _build_soft_mask(
-        depth_norm,
-        focus_threshold=focus_threshold,
-        feather_width=feather_width,
-        invert_focus=invert_focus,
-    )
+    if subject_mask is not None:
+        subj = subject_mask
+        if subj.shape[:2] != image.shape[:2]:
+            subj = cv2.resize(subj.astype(np.float32), (image.shape[1], image.shape[0]), interpolation=cv2.INTER_LINEAR)
+        soft_mask = _build_subject_soft_mask(
+            subj,
+            feather_width=feather_width,
+            invert_focus=invert_focus,
+        )
+        bokeh_depth: np.ndarray | None = depth_norm
+    else:
+        soft_mask = _build_soft_mask(
+            depth_norm,
+            focus_threshold=focus_threshold,
+            feather_width=feather_width,
+            invert_focus=invert_focus,
+        )
+        bokeh_depth = None
 
     depth_u8 = np.clip(np.round(depth_norm * 255.0), 0, 255).astype(np.uint8)
     depth_vis = cv2.cvtColor(cv2.applyColorMap(depth_u8, cv2.COLORMAP_INFERNO), cv2.COLOR_BGR2RGB)
@@ -195,6 +275,7 @@ def apply_depth_effect(
         soft_mask=soft_mask,
         blur_strength=blur_strength,
         bg_desaturate=bg_desaturate,
+        depth_map=bokeh_depth,
     )
 
     return DepthEffectResult(

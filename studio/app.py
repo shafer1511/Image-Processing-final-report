@@ -33,9 +33,14 @@ from studio.config import (
     ensure_runtime_dirs,
     get_device_info,
 )
-from studio.depth_effects import apply_depth_effect, estimate_depth, is_depth_model_cached
+from studio.depth_effects import (
+    apply_depth_effect,
+    estimate_depth,
+    is_depth_model_cached,
+    suggest_focus_threshold,
+)
 from studio.image_io import crop_roi, decode_image_bytes, load_rgb_image, save_rgb_image
-from studio import glare, restormer
+from studio import glare, restormer, subjects
 from studio.photo_restore import restore_photo
 from studio.restoration import add_photo_comparison, build_roi_crops, is_dncnn_available, restore_image
 from studio.semantic_archive import ArchiveItem, SemanticArchive, is_siglip_cached
@@ -79,12 +84,16 @@ class SessionState:
     selected_restored_source: str = "deep"
     restored_selected_image: np.ndarray | None = None
     depth_maps: dict[str, np.ndarray] = field(default_factory=dict)
+    salient_masks: dict[str, np.ndarray] = field(default_factory=dict)
+    sam_embeddings: dict[str, np.ndarray] = field(default_factory=dict)
     depth_effect_image: np.ndarray | None = None
     depth_params: dict[str, Any] = field(default_factory=dict)
 
 
 def _invalidate_depth(sess: SessionState) -> None:
     sess.depth_maps.clear()
+    sess.salient_masks.clear()
+    sess.sam_embeddings.clear()
     sess.selected_restored_source = "deep"
     sess.restored_selected_image = None
     sess.depth_effect_image = None
@@ -192,6 +201,8 @@ class DepthRequest(BaseModel):
     feather_width: float = Field(default=0.18, ge=0.02, le=0.50)
     invert_focus: bool = False
     bg_desaturate: float = Field(default=0.15, ge=0.0, le=0.90)
+    subject_mode: str = "depth"  # "depth" | "auto" | "points"
+    subject_points: list[list[float]] = Field(default_factory=list)
 
 
 class ArchiveAddRequest(BaseModel):
@@ -272,6 +283,8 @@ async def api_status() -> dict[str, Any]:
             "flare7kpp": glare.is_available(),
             "depth_anything": is_depth_model_cached(),
             "siglip_multilingual": is_siglip_cached(),
+            "isnet_subject": subjects.is_isnet_available(),
+            "mobilesam_subject": subjects.is_mobilesam_available(),
         },
         "model_ids": {
             "restoration_baseline": "OpenCV Non-Local Means / Bilateral Filter",
@@ -606,9 +619,46 @@ async def api_session_depth(session_id: str, req: DepthRequest) -> dict[str, Any
     if restored_img is None:
         raise InputValidationError("Hãy chọn nguồn đã chạy ở Bước 2 (photo, deep, baseline hoặc restormer).")
 
+    mode = req.subject_mode.strip().lower()
+    if mode not in ("depth", "auto", "points"):
+        raise InputValidationError(
+            "Chế độ chọn chủ thể không hợp lệ (chọn depth, auto hoặc points).",
+            code="invalid_subject_mode",
+        )
+    validated_points = subjects.validate_points(req.subject_points) if mode == "points" else []
+
     if src_key not in sess.depth_maps:
         sess.depth_maps[src_key] = estimate_depth(restored_img)
     depth_map = sess.depth_maps[src_key]
+    suggested_threshold = round(suggest_focus_threshold(depth_map), 2)
+
+    subject_mask: np.ndarray | None = None
+    effective_mode = mode
+    subject_note = ""
+    if mode == "auto":
+        if src_key not in sess.salient_masks:
+            sess.salient_masks[src_key] = subjects.salient(restored_img)
+        cand = sess.salient_masks[src_key]
+        cov = float((cand > 0.5).mean())
+        if 0.002 < cov < 0.98:
+            subject_mask = cand
+            subject_note = "IS-Net đã tự động tách chủ thể và kết hợp bản đồ độ sâu."
+        else:
+            effective_mode = "fallback"
+            subject_mask = None
+            subject_note = (
+                "IS-Net không tách được chủ thể rõ ràng trên cảnh này, đã tự động dùng bản đồ độ sâu. "
+                "Bạn có thể chuyển sang 'Chấm điểm (MobileSAM)' để chọn thủ công."
+            )
+    elif mode == "points":
+        if src_key not in sess.sam_embeddings:
+            sess.sam_embeddings[src_key] = subjects.encode(restored_img)
+        subject_mask = subjects.segment(sess.sam_embeddings[src_key], restored_img.shape, validated_points)
+        fg_cnt = sum(1 for p in validated_points if p[2] == 1)
+        bg_cnt = len(validated_points) - fg_cnt
+        subject_note = f"MobileSAM tách chủ thể theo {fg_cnt} điểm giữ" + (
+            f" và {bg_cnt} điểm loại nền." if bg_cnt else "."
+        )
 
     effect = apply_depth_effect(
         restored_img,
@@ -618,15 +668,28 @@ async def api_session_depth(session_id: str, req: DepthRequest) -> dict[str, Any
         feather_width=req.feather_width,
         invert_focus=req.invert_focus,
         bg_desaturate=req.bg_desaturate,
+        subject_mask=subject_mask,
     )
     previous = sess.depth_params
     source_changed = previous.get("source") != src_key
-    mask_changed = source_changed or any(previous.get(k) != getattr(req, k)
-                                         for k in ("focus_threshold", "feather_width", "invert_focus"))
+    mask_changed = (
+        source_changed
+        or previous.get("effective_subject_mode") != effective_mode
+        or previous.get("subject_points") != validated_points
+        or any(
+            previous.get(k) != getattr(req, k)
+            for k in ("focus_threshold", "feather_width", "invert_focus", "subject_mode")
+        )
+    )
     sess.depth_effect_image = effect.effect_image
     sess.selected_restored_source = src_key
     sess.restored_selected_image = restored_img
-    sess.depth_params = req.model_dump()
+    sess.depth_params = {
+        **req.model_dump(),
+        "subject_mode": mode,
+        "subject_points": validated_points,
+        "effective_subject_mode": effective_mode,
+    }
 
     # Persist restored image AND depth-effect image separately (PDF §3.3)
     sdir = sess.session_dir
@@ -642,6 +705,10 @@ async def api_session_depth(session_id: str, req: DepthRequest) -> dict[str, Any
         "session_id": session_id,
         "source": src_key,
         "params": sess.depth_params,
+        "suggested_threshold": suggested_threshold,
+        "subject_mode": mode,
+        "effective_subject_mode": effective_mode,
+        "subject_note": subject_note,
         "restored_url": _session_url(session_id, "step2_restored.png", bust=True),
         "depth_vis_url": _session_url(session_id, "step3_depth_vis.png", bust=True),
         "soft_mask_vis_url": _session_url(session_id, "step3_soft_mask.png", bust=True),
@@ -734,7 +801,12 @@ def _process_sample_for_archive(sample: dict[str, Any]) -> ArchiveItem:
     restoration = restore_image(alignment.merged_image, valid_pixels=alignment.valid_pixels)
     restored = restoration.deep_image
     params = DepthRequest()
-    effect = apply_depth_effect(restored, estimate_depth(restored), **params.model_dump(exclude={"source"}))
+    core_depth_params = params.model_dump(exclude={"subject_mode", "subject_points"})
+    effect = apply_depth_effect(
+        restored,
+        estimate_depth(restored),
+        **params.model_dump(exclude={"source", "subject_mode", "subject_points"}),
+    )
     return _ARCHIVE.add_item(
         restored, effect.effect_image, str(sample["title"]),
         metadata={
@@ -743,7 +815,7 @@ def _process_sample_for_archive(sample: dict[str, Any]) -> ArchiveItem:
             "source_credit": sample.get("source_credit", ""),
             "suggested_queries": sample.get("suggested_queries", []),
             "alignment_status": alignment.status,
-            "depth_params": params.model_dump(),
+            "depth_params": core_depth_params,
         }, item_id=f"sample_{sample['id']}",
     )
 

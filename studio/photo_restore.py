@@ -42,6 +42,25 @@ def _lift_shadows(rgb: np.ndarray, y: np.ndarray, amount: float) -> np.ndarray:
     return rgb * (1 + boost[..., None])
 
 
+def _estimate_noise_sigma(y: np.ndarray, valid: np.ndarray) -> float:
+    """Estimate luma noise MAD at full and half scale to catch bilinear-warped noise."""
+    if not valid.any():
+        return 0.0
+    kernel = np.float32([[1, -2, 1], [-2, 4, -2], [1, -2, 1]]) / 6.0
+    residual = cv2.filter2D(y, -1, kernel)
+    sigma = float(np.median(np.abs(residual[valid]))) / 0.67449
+    h, w = y.shape
+    if sigma >= 1.0 and min(h, w) >= 64:
+        half_size = (w // 2, h // 2)
+        y2 = cv2.resize(y, half_size, interpolation=cv2.INTER_AREA)
+        v2 = cv2.resize(valid.astype(np.float32), half_size, interpolation=cv2.INTER_AREA) >= 0.99
+        if v2.any():
+            r2 = cv2.filter2D(y2, -1, kernel)
+            sigma2 = 2.0 * float(np.median(np.abs(r2[v2]))) / 0.67449
+            sigma = max(sigma, sigma2)
+    return sigma
+
+
 def restore_photo(image: np.ndarray, *, mode: str = "auto", strength: float = 55,
                   shadows: float = 65, valid_pixels: np.ndarray | None = None) -> tuple[np.ndarray, dict]:
     """Filter luma/chroma separately. Auto lighting is driven by the valid scene median."""
@@ -53,10 +72,8 @@ def restore_photo(image: np.ndarray, *, mode: str = "auto", strength: float = 55
     weight = {"auto": float(np.clip((92 - median) / 48, 0, 1)), "night": 1., "denoise": 0.}[mode]
     lift = float(np.clip(shadows, 0, 100)) * weight
     amount = float(np.clip(strength, 0, 100)) / 55
-    # Estimate fine-scale noise from the high-pass median absolute deviation.
-    kernel = np.float32([[1, -2, 1], [-2, 4, -2], [1, -2, 1]]) / 6
-    residual = cv2.filter2D(y, -1, kernel)
-    estimate = float(np.median(np.abs(residual[valid]))) / .67449 if valid.any() else 0.
+    # Estimate noise at full and half scale from the high-pass median absolute deviation.
+    estimate = _estimate_noise_sigma(y, valid)
     sigma = np.clip(estimate, 1, 16) + 1.4 + 2.1 * np.exp(-y / 65)
     luminance = _local_wiener(y, sigma, amount)
     chroma = [_local_wiener(ch, sigma * 1.65, amount) for ch in (cr, cb)]
@@ -65,4 +82,9 @@ def restore_photo(image: np.ndarray, *, mode: str = "auto", strength: float = 55
         rgb = _lift_shadows(rgb, luminance, lift / 65)
     output = np.clip(np.rint(rgb), 0, 255).astype(np.uint8)
     output[~valid] = image[~valid]
-    return output, {"mode": mode, "median_luma": round(median, 2), "applied_shadows": round(lift, 1)}
+    return output, {
+        "mode": mode,
+        "median_luma": round(median, 2),
+        "applied_shadows": round(lift, 1),
+        "estimated_sigma": round(estimate, 2),
+    }

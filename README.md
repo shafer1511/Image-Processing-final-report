@@ -71,6 +71,14 @@ Chương trình xác minh SHA-256 và kiến trúc trước khi lưu vào `model
 .\.venv\Scripts\python.exe -m scripts.download_models --flare
 ```
 
+**Tách chủ thể tự động & chấm điểm (tùy chọn — IS-Net & MobileSAM ONNX)** chạy offline trên CPU qua `onnxruntime` (nạp lười khi chọn chế độ tương ứng ở Bước 3). Trọng số được xác minh SHA-256 trước khi lưu vào `models_cache/isnet_general_use.onnx`, `models_cache/mobile_sam_encoder.onnx` và `models_cache/mobile_sam_decoder.onnx` (~220 MB tổng cộng).
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.download_models --subject
+```
+
+Hoặc trên Windows có thể dùng script nhanh `.\setup.cmd` (tạo `.venv`, cài thư viện, tải 3 model chính) và thêm cờ `--restormer`, `--flare` hoặc `--subject` khi cần.
+
 Git repository và ZIP nộp bài không kèm model hay môi trường Python. Khi chuyển máy, có thể sao chép **toàn bộ** thư mục `models_cache` đã tải đủ sang cùng vị trí trong dự án mới. Vẫn cần cài thư viện ở Bước 2 trên máy mới.
 
 ### Bước 4 — Khởi động web
@@ -89,7 +97,7 @@ Kho ảnh được lưu trong `.demo_runtime/manual/archive/` và dùng lại kh
 
 ## 3. Chạy lại khi đã cài xong
 
-Mở PowerShell tại thư mục dự án và chạy khối sau, không cần cài lại thư viện hay tải lại model.
+Mở PowerShell tại thư mục dự án và chạy lệnh nhanh `.\start.cmd` (mặc định cổng `8000`, đổi cổng bằng `.\start.cmd 8001`), hoặc chạy trực tiếp khối lệnh sau (không cần cài lại thư viện hay tải lại model):
 
 ```powershell
 $env:PYTHONUTF8="1"
@@ -111,9 +119,9 @@ Riêng máy làm đồ án đã có môi trường `.venv-clean` từ `requireme
 
 ### Tự chạy bốn bước với ảnh của bạn
 
-1. **Căn chỉnh và ghép.** Tải 1–3 ảnh PNG/JPG/WEBP, mỗi ảnh tối đa 20 MB. Với 2–3 ảnh, chọn cùng cảnh và có vùng chồng lấp. Bấm **Chạy Bước 1**. Xem trạng thái `accepted` hoặc `rejected`, lý do và các tab cặp điểm trước/sau lọc, inlier, warp và pixel hợp lệ. Nếu bị từ chối, bấm **Tiếp tục Bước 2 chỉ với ảnh tham chiếu**. Ảnh đơn có trạng thái `single_passthrough`.
+1. **Căn chỉnh và ghép.** Tải 1–3 ảnh PNG/JPG/WEBP (hỗ trợ cả PNG grayscale 16-bit), mỗi ảnh tối đa 20 MB. Với 2–3 ảnh, chọn cùng cảnh và có vùng chồng lấp. Bấm **Chạy Bước 1**. Xem trạng thái `accepted` hoặc `rejected`, lý do và các tab cặp điểm trước/sau lọc, inlier, warp và pixel hợp lệ. Nếu bị từ chối, bấm **Tiếp tục Bước 2 chỉ với ảnh tham chiếu**. Ảnh đơn có trạng thái `single_passthrough`.
 2. **Phục hồi.** Sang Bước 2 để xem ảnh đầu vào, NLM hoặc Bilateral, DnCNN và kết quả **Ảnh thực tế**. Bấm lên ảnh đầu vào để dời vùng chi tiết ROI chung. Nếu có ảnh sạch cùng cảnh, tải ở Bước 1 để tính PSNR/SSIM và bản đồ sai khác. Khi không có ảnh đối chiếu hợp lệ, ứng dụng chỉ so trực quan.
-3. **Hiệu ứng chiều sâu.** Chọn **Ảnh thực tế**, DnCNN hoặc baseline rồi sang Bước 3. Ảnh tự tải lên không có bản sạch mặc định dùng **Ảnh thực tế**. Demo mẫu vẫn dùng DnCNN. Xem depth map, mặt nạ mềm, đường biên và ảnh hiệu ứng. Điều chỉnh cường độ mờ, ngưỡng giữ nét, độ rộng chuyển tiếp, giảm bão hòa nền hoặc đảo vùng nét. Chạy lại Bước 2 sẽ yêu cầu tạo lại Bước 3.
+3. **Hiệu ứng chiều sâu.** Chọn **Ảnh thực tế**, DnCNN hoặc baseline rồi sang Bước 3. Ảnh tự tải lên không có bản sạch mặc định dùng **Ảnh thực tế**. Demo mẫu vẫn dùng DnCNN. Độ sâu được chuẩn hóa theo phân vị `[2%, 98%]` kèm nút **Gợi ý Otsu** cạnh thanh ngưỡng và bokeh nền chuẩn hóa chống lem màu quanh biên chủ thể. Ngoài chế độ **Theo bản đồ độ sâu (mặc định)**, khi đã tải `--subject` có thể chuyển sang **Tự động tách chủ thể (IS-Net)** (tự fallback về độ sâu nếu không tách rõ) hoặc **Chấm điểm chọn vật thể (MobileSAM)** (bấm chuột trái giữ chủ thể, chuột phải hoặc nút **− Loại nền** để loại vùng dính nền, tối đa 16 điểm). Xem depth map, mặt nạ mềm, đường biên và ảnh hiệu ứng. Điều chỉnh cường độ mờ, ngưỡng giữ nét, độ rộng chuyển tiếp, giảm bão hòa nền hoặc đảo vùng nét. Chạy lại Bước 2 sẽ yêu cầu tạo lại Bước 3.
 4. **Lưu và tìm kiếm.** Sang Bước 4, đặt tên và lưu cảnh. Mặc định lập chỉ mục từ `restored.png`. Nhập câu tiếng Việt hoặc tiếng Anh, ví dụ `nữ phi hành gia mặc đồ bảo hộ màu cam` hoặc `portrait of an astronaut in an orange suit`. Danh sách xếp theo cosine. Điểm quy đổi 0–100 trên giao diện chỉ dùng để trình bày.
 
 ### Cách chỉnh Bước 2 cho ảnh chụp
@@ -126,7 +134,7 @@ Riêng máy làm đồ án đã có môi trường `.venv-clean` từ `requireme
 | Chỉ khử nhiễu | Cảnh đủ sáng, cần giữ ánh sáng ban đầu hoặc so sánh với DnCNN | Tăng cường độ nếu vùng phẳng còn hạt. Giảm nếu chữ nhỏ hay vân bề mặt bị mịn. |
 | Ban đêm | Chủ thể tối nhưng nền có nhiều đèn, chế độ tự động nâng quá ít | Chủ động chỉnh mức nâng. Thử 40–65 trước, giảm nếu ảnh bị bạc màu. Đặt khử nhiễu 0 để chỉ nâng sáng. |
 
-Nhánh ảnh thực tế dùng bộ lọc Wiener cục bộ ở hai tỉ lệ trên kênh sáng và hai kênh màu, sau đó nâng vùng tối theo ánh sáng lân cận và giới hạn theo kênh màu sáng nhất. Chạy offline, không cần tải thêm trọng số. Ánh đèn đã bão hòa, lóa ống kính hoặc nhòe chuyển động có thể vẫn còn. Thanh **Cường độ Baseline** chỉ tác động lên NLM hoặc Bilateral.
+Nhánh ảnh thực tế ước lượng nhiễu luma ở hai tỉ lệ (1× và 1/2× để bắt nhiễu trải rộng sau warp bilinear Bước 1), dùng bộ lọc Wiener cục bộ ở hai tỉ lệ trên kênh sáng và hai kênh màu, sau đó nâng vùng tối theo ánh sáng lân cận và giới hạn theo kênh màu sáng nhất. Chạy offline, không cần tải thêm trọng số. Ánh đèn đã bão hòa, lóa ống kính hoặc nhòe chuyển động có thể vẫn còn. Thanh **Cường độ Baseline** chỉ tác động lên NLM hoặc Bilateral.
 
 Nhấn vào vùng tối trên ảnh đầu vào, mở **So sánh trước và sau bằng thanh trượt** rồi chọn **Vùng ROI ×2** hoặc **×4**. Đổi ảnh bên phải để đối chiếu DnCNN với cách xử lý mới ở cùng vị trí. **Tải ảnh thực tế (PNG)** lưu kết quả ở kích thước xử lý. Nguồn chọn cho Bước 3 quyết định ảnh phục hồi lưu vào kho. Với ảnh đối chiếu cùng độ sáng, dùng **Chỉ khử nhiễu** khi so PSNR/SSIM để tránh tính thay đổi phơi sáng vào sai số.
 

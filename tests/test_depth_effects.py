@@ -7,7 +7,13 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from studio.depth_effects import DepthEffectResult, apply_depth_effect, estimate_depth
+from studio.depth_effects import (
+    DepthEffectResult,
+    _normalize_depth,
+    apply_depth_effect,
+    estimate_depth,
+    suggest_focus_threshold,
+)
 from studio.image_io import load_rgb_image
 
 
@@ -82,3 +88,55 @@ def test_apply_depth_effect_produces_soft_mask_boundaries_and_variable_blur(
     lap_orig = cv2.Laplacian(orig_gray, cv2.CV_64F)[bg_region].var()
     lap_blur = cv2.Laplacian(blur_gray, cv2.CV_64F)[bg_region].var()
     assert lap_blur < lap_orig * 0.7
+
+
+def test_normalize_depth_percentile_robust_to_outliers() -> None:
+    rng = np.random.default_rng(7)
+    arr = rng.uniform(10.0, 20.0, size=(100, 100)).astype(np.float32)
+    arr[0, 0] = 1000.0
+
+    norm = _normalize_depth(arr)
+    assert norm.dtype == np.float32
+    assert float(norm.min()) >= 0.0
+    assert float(norm.max()) <= 1.0
+    assert float(norm.std()) > 0.2
+    assert 0.35 <= float(np.median(norm)) <= 0.65
+
+    flat = np.full((32, 32), 42.0, dtype=np.float32)
+    assert np.all(_normalize_depth(flat) == 0.5)
+
+
+def test_suggest_focus_threshold_bimodal_and_clamped() -> None:
+    bimodal = np.full((100, 100), 0.2, dtype=np.float32)
+    bimodal[:, 50:] = 0.85
+    thresh = suggest_focus_threshold(bimodal)
+    assert isinstance(thresh, float)
+    assert 0.35 <= thresh <= 0.70
+
+    constant_low = np.zeros((64, 64), dtype=np.float32)
+    constant_high = np.ones((64, 64), dtype=np.float32)
+    assert 0.15 <= suggest_focus_threshold(constant_low) <= 0.85
+    assert 0.15 <= suggest_focus_threshold(constant_high) <= 0.85
+
+
+def test_portrait_bokeh_prevents_foreground_color_bleeding() -> None:
+    img = np.full((160, 160, 3), (0, 0, 80), dtype=np.uint8)
+    depth = np.zeros((160, 160), dtype=np.float32)
+    img[50:110, 50:110] = (255, 0, 0)
+    depth[50:110, 50:110] = 1.0
+
+    res = apply_depth_effect(
+        img,
+        depth,
+        blur_strength=24.0,
+        focus_threshold=0.50,
+        feather_width=0.04,
+        bg_desaturate=0.0,
+    )
+
+    fg_box = np.zeros((160, 160), dtype=np.uint8)
+    fg_box[50:110, 50:110] = 255
+    near_ring = cv2.dilate(fg_box, np.ones((25, 25), np.uint8)) > 0
+    bg_near = near_ring & (res.soft_mask < 0.01)
+    assert np.any(bg_near)
+    assert float(res.effect_image[..., 0][bg_near].max()) < 10.0

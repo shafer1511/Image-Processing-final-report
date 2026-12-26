@@ -152,16 +152,62 @@ def download_siglip_model() -> None:
     _with_retries("Multilingual-SigLIP download", _fetch)
 
 
+def download_subject_models() -> list[Path]:
+    from studio.subjects import SUBJECT_MODELS, has_onnxruntime, verify_model_file
+
+    MODELS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    saved: list[Path] = []
+    for key in ("isnet", "sam_encoder", "sam_decoder"):
+        spec = SUBJECT_MODELS[key]
+        target: Path = spec["path"]
+        url: str = spec["url"]
+        expected_sha256: str = spec["sha256"]
+
+        def verify_open(path: Path) -> None:
+            if not verify_model_file(path, expected_sha256):
+                raise ValueError(f"SHA-256 mismatch for {path.name}")
+            if has_onnxruntime():
+                import onnxruntime as ort
+
+                opt = ort.SessionOptions()
+                opt.intra_op_num_threads = 4
+                opt.enable_cpu_mem_arena = False
+                ort.InferenceSession(str(path), opt, providers=["CPUExecutionProvider"])
+
+        if target.is_file() and verify_model_file(target, expected_sha256):
+            verify_open(target)
+            print(f"[OK] {key} verified: {target}", flush=True)
+            saved.append(target)
+            continue
+
+        def _fetch(key=key, target=target, url=url, expected_sha256=expected_sha256, verify_open=verify_open) -> Path:
+            with tempfile.TemporaryDirectory(dir=MODELS_CACHE_DIR) as temp:
+                tmp_file = Path(temp) / target.name
+                print(f"Downloading {key} ({target.name}) from {url} ...", flush=True)
+                with urllib.request.urlopen(url, timeout=180) as src, tmp_file.open("wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                verify_open(tmp_file)
+                tmp_file.replace(target)
+                print(f"[OK] Verified and saved {target} ({target.stat().st_size:,} bytes)", flush=True)
+                return target
+
+        saved.append(_with_retries(f"{key} download", _fetch))
+    return saved
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--restormer", action="store_true", help="Only install optional Restormer Real Denoising")
     parser.add_argument("--flare", action="store_true", help="Install optional Flare7K++ for glare reduction")
+    parser.add_argument("--subject", action="store_true", help="Install optional IS-Net & MobileSAM ONNX models for Step 3 subject selection")
     args = parser.parse_args()
     if args.restormer:
         download_restormer()
     if args.flare:
         download_flare()
-    if args.restormer or args.flare:
+    if args.subject:
+        download_subject_models()
+    if args.restormer or args.flare or args.subject:
         return 0
     download_dncnn()
     download_depth_model()

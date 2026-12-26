@@ -10,6 +10,7 @@ venv/
 /models_cache/
 *.pth
 *.safetensors
+*.onnx
 /.demo_runtime/
 /data/archive/
 /dist/
@@ -37,6 +38,9 @@ data/real_photos/images/
 data/real_photos/_classified/
 data/real_photos/inventory.csv
 data/real_photos/images-*.zip
+data/real_photos/desk_3view/my_samples/
+data/real_photos/desk_3view/test_*/
+data/real_photos/photo/
 examples_output/real_photos/archive/
 /examples_output/astronaut_3view/
 /examples_output/verified/browser_collection.zip

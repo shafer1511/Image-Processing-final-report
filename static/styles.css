@@ -404,6 +404,20 @@ input[type="range"] {
   border-color: var(--accent);
 }
 
+.control-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-xs {
+  padding: 2px 8px;
+  font-size: 11px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
 /* Badges & Stats */
 .status-row {
   display: flex;
@@ -837,3 +851,70 @@ input[type="range"] {
 .restore-extra label { display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; }
 .restore-extra input { width: auto; }
 #step2-results .compare-grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); }
+
+.small-note {
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.subject-picker {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.subject-picker-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.subject-picker-stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 8px;
+  cursor: crosshair;
+  user-select: none;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+#subject-picker-img {
+  display: block;
+  max-height: 420px;
+  max-width: 100%;
+}
+
+#subject-picker-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.subject-pin {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.subject-pin-keep {
+  background: #10b981;
+}
+
+.subject-pin-omit {
+  background: #ef4444;
+}

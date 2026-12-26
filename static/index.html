@@ -420,11 +420,22 @@
 
         <div class="controls-bar">
           <div>
+            <label for="depth-subject-mode">Chế độ tách chủ thể</label>
+            <select id="depth-subject-mode">
+              <option value="depth" selected>Theo bản đồ độ sâu (mặc định)</option>
+              <option value="auto">Tự động tách chủ thể (IS-Net)</option>
+              <option value="points">Chấm điểm chọn vật thể (MobileSAM)</option>
+            </select>
+          </div>
+          <div>
             <label for="depth-blur">Cường độ làm mờ (Bokeh): <span id="depth-blur-val">16</span></label>
             <input type="range" id="depth-blur" min="0" max="36" step="1" value="16" />
           </div>
           <div>
-            <label for="depth-thresh">Ngưỡng chủ thể gần: <span id="depth-thresh-val">0.50</span></label>
+            <div class="control-label-row">
+              <label for="depth-thresh">Ngưỡng chủ thể gần: <span id="depth-thresh-val">0.50</span></label>
+              <button type="button" class="btn btn-outline btn-xs hidden" id="btn-auto-thresh" title="Áp dụng ngưỡng gợi ý tự động theo Otsu">Gợi ý Otsu</button>
+            </div>
             <input type="range" id="depth-thresh" min="0.15" max="0.85" step="0.01" value="0.50" />
           </div>
           <div>
@@ -442,6 +453,20 @@
             </label>
           </div>
         </div>
+        <p id="subject-model-status" class="muted small-note"></p>
+        <div id="subject-picker-panel" class="subject-picker hidden">
+          <div class="subject-picker-bar">
+            <button type="button" class="btn btn-primary btn-xs" id="btn-point-keep">+ Giữ chủ thể</button>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-point-omit" disabled>− Loại nền</button>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-point-undo" disabled>Hoàn tác (0/16)</button>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-point-clear" disabled>Xóa hết điểm</button>
+          </div>
+          <p class="muted small-note">Bấm chuột trái lên vật thể cần giữ nét (hoặc chuột phải để loại nền sau khi đã có điểm giữ). Kết quả cập nhật tự động.</p>
+          <div id="subject-picker-stage" class="subject-picker-stage">
+            <img id="subject-picker-img" alt="Bấm chọn chủ thể" />
+            <div id="subject-picker-pins"></div>
+          </div>
+        </div>
       </div>
 
       <div id="step3-results" class="card hidden">
@@ -453,6 +478,7 @@
             <a id="dl-session-zip" class="btn btn-outline" download>⬇ Xuất toàn bộ phiên (.zip)</a>
           </div>
         </div>
+        <p id="step3-subject-note" class="muted small-note hidden"></p>
         <div class="compare-grid-2">
           <figure class="img-card img-card-highlight">
             <figcaption>Ảnh có hiệu ứng chiều sâu (Portrait Bokeh)</figcaption>
