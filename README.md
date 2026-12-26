@@ -57,6 +57,20 @@ Chờ thông báo `All 3 pretrained models downloaded and verified successfully.
 | Độ sâu | `depth-anything/Depth-Anything-V2-Small-hf` | `models_cache/huggingface/` |
 | Ảnh và văn bản | `google/siglip-base-patch16-256-multilingual` | `models_cache/huggingface/` |
 
+**Restormer cho ảnh thật (tùy chọn)** dùng [trọng số Real Denoising của tác giả](https://github.com/swz30/Restormer/releases/tag/v1.0) huấn luyện trên SIDD. Khi có Internet, chạy riêng lệnh sau để tải khoảng 100 MiB. Máy có sẵn tệp hợp lệ có thể chạy lại lệnh khi offline để kiểm tra.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.download_models --restormer
+```
+
+Chương trình xác minh SHA-256 và kiến trúc trước khi lưu vào `models_cache/real_denoising.pth`. Nạp lại trang để bật ô **So sánh thêm Restormer**. Bộ đếm 3/3 dành cho ba mô hình chính. Phiên bản này dùng [kiến trúc của nhóm Restormer](https://github.com/swz30/Restormer/blob/main/basicsr/models/archs/restormer_arch.py), có giấy phép MIT kèm trong `studio/restormer_arch.py`. Phép đổi chiều tensor dùng trực tiếp PyTorch.
+
+**Giảm lóa (tùy chọn)** dùng [Uformer và trọng số Flare7K++](https://github.com/ykdai/Flare7K) dành cho nghiên cứu phi thương mại theo [giấy phép S-Lab 1.0](https://github.com/ykdai/Flare7K/blob/main/LICENSE). Giấy phép đi kèm trong `studio/flare_arch.py`. Lệnh sau tải từ liên kết của tác giả, kiểm tra SHA-256, nạp thử trọng số và lưu `models_cache/flare7kpp.pth`. Có thể chạy lại để kiểm tra ngoại tuyến. Không cần cài Restormer để giảm lóa.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.download_models --flare
+```
+
 Git repository và ZIP nộp bài không kèm model hay môi trường Python. Khi chuyển máy, có thể sao chép **toàn bộ** thư mục `models_cache` đã tải đủ sang cùng vị trí trong dự án mới. Vẫn cần cài thư viện ở Bước 2 trên máy mới.
 
 ### Bước 4 — Khởi động web
@@ -98,16 +112,59 @@ Riêng máy làm đồ án đã có môi trường `.venv-clean` từ `requireme
 ### Tự chạy bốn bước với ảnh của bạn
 
 1. **Căn chỉnh và ghép.** Tải 1–3 ảnh PNG/JPG/WEBP, mỗi ảnh tối đa 20 MB. Với 2–3 ảnh, chọn cùng cảnh và có vùng chồng lấp. Bấm **Chạy Bước 1**. Xem trạng thái `accepted` hoặc `rejected`, lý do và các tab cặp điểm trước/sau lọc, inlier, warp và pixel hợp lệ. Nếu bị từ chối, bấm **Tiếp tục Bước 2 chỉ với ảnh tham chiếu**. Ảnh đơn có trạng thái `single_passthrough`.
-2. **Phục hồi.** Sang Bước 2, chọn NLM hoặc Bilateral để so với DnCNN rồi chạy phục hồi. Bấm lên ảnh suy biến để dời vùng chi tiết ROI chung. Nếu có ảnh sạch cùng cảnh, tải ở Bước 1 để tính PSNR/SSIM và bản đồ sai khác. Khi không có ảnh đối chiếu hợp lệ, ứng dụng chỉ so trực quan.
-3. **Hiệu ứng chiều sâu.** Chọn nguồn DnCNN hoặc baseline, sang Bước 3. Xem depth map, mặt nạ mềm, đường biên và ảnh hiệu ứng. Điều chỉnh cường độ mờ, ngưỡng giữ nét, độ rộng chuyển tiếp, giảm bão hòa nền hoặc đảo vùng nét. Chạy lại Bước 2 sẽ yêu cầu tạo lại Bước 3.
+2. **Phục hồi.** Sang Bước 2 để xem ảnh đầu vào, NLM hoặc Bilateral, DnCNN và kết quả **Ảnh thực tế**. Bấm lên ảnh đầu vào để dời vùng chi tiết ROI chung. Nếu có ảnh sạch cùng cảnh, tải ở Bước 1 để tính PSNR/SSIM và bản đồ sai khác. Khi không có ảnh đối chiếu hợp lệ, ứng dụng chỉ so trực quan.
+3. **Hiệu ứng chiều sâu.** Chọn **Ảnh thực tế**, DnCNN hoặc baseline rồi sang Bước 3. Ảnh tự tải lên không có bản sạch mặc định dùng **Ảnh thực tế**. Demo mẫu vẫn dùng DnCNN. Xem depth map, mặt nạ mềm, đường biên và ảnh hiệu ứng. Điều chỉnh cường độ mờ, ngưỡng giữ nét, độ rộng chuyển tiếp, giảm bão hòa nền hoặc đảo vùng nét. Chạy lại Bước 2 sẽ yêu cầu tạo lại Bước 3.
 4. **Lưu và tìm kiếm.** Sang Bước 4, đặt tên và lưu cảnh. Mặc định lập chỉ mục từ `restored.png`. Nhập câu tiếng Việt hoặc tiếng Anh, ví dụ `nữ phi hành gia mặc đồ bảo hộ màu cam` hoặc `portrait of an astronaut in an orange suit`. Danh sách xếp theo cosine. Điểm quy đổi 0–100 trên giao diện chỉ dùng để trình bày.
+
+### Cách chỉnh Bước 2 cho ảnh chụp
+
+Để **Thêm nhiễu giả lập** ở 0. Chọn chế độ trong **Ảnh thực tế** rồi nhấn **Chạy Phục hồi ảnh** mỗi khi thay đổi thông số.
+
+| Chế độ | Khi nào dùng | Thao tác |
+|---|---|---|
+| Tự động theo độ sáng | Ảnh điện thoại, chưa rõ cần nâng sáng bao nhiêu | Bắt đầu với khử nhiễu 55, nâng sáng 65. Ứng dụng giảm dần mức nâng theo trung vị độ sáng Y và tắt nâng khi Y ≥ 92/255. |
+| Chỉ khử nhiễu | Cảnh đủ sáng, cần giữ ánh sáng ban đầu hoặc so sánh với DnCNN | Tăng cường độ nếu vùng phẳng còn hạt. Giảm nếu chữ nhỏ hay vân bề mặt bị mịn. |
+| Ban đêm | Chủ thể tối nhưng nền có nhiều đèn, chế độ tự động nâng quá ít | Chủ động chỉnh mức nâng. Thử 40–65 trước, giảm nếu ảnh bị bạc màu. Đặt khử nhiễu 0 để chỉ nâng sáng. |
+
+Nhánh ảnh thực tế dùng bộ lọc Wiener cục bộ ở hai tỉ lệ trên kênh sáng và hai kênh màu, sau đó nâng vùng tối theo ánh sáng lân cận và giới hạn theo kênh màu sáng nhất. Chạy offline, không cần tải thêm trọng số. Ánh đèn đã bão hòa, lóa ống kính hoặc nhòe chuyển động có thể vẫn còn. Thanh **Cường độ Baseline** chỉ tác động lên NLM hoặc Bilateral.
+
+Nhấn vào vùng tối trên ảnh đầu vào, mở **So sánh trước và sau bằng thanh trượt** rồi chọn **Vùng ROI ×2** hoặc **×4**. Đổi ảnh bên phải để đối chiếu DnCNN với cách xử lý mới ở cùng vị trí. **Tải ảnh thực tế (PNG)** lưu kết quả ở kích thước xử lý. Nguồn chọn cho Bước 3 quyết định ảnh phục hồi lưu vào kho. Với ảnh đối chiếu cùng độ sáng, dùng **Chỉ khử nhiễu** khi so PSNR/SSIM để tránh tính thay đổi phơi sáng vào sai số.
+
+### Giảm quầng và vệt sáng ở Bước 2
+
+1. Tải ảnh ở Bước 1, để trống ảnh sạch nếu không có, rồi sang Bước 2. Với ảnh thật, giữ nhiễu giả lập bằng 0. Khi đã cài Flare7K++, web chọn **Tự động theo vùng lóa** với ảnh tải lên không kèm bản sạch. Chế độ này xét vùng lóa ngay cả khi trung vị độ sáng toàn ảnh cao. Cảnh có tín hiệu yếu được bỏ qua. Chế độ **Chỉ khử nhiễu** luôn tắt cả giảm lóa và nâng sáng.
+2. Với quầng đèn lớn, chỉnh **Giảm quầng sáng**. Với tia kéo dài, chỉnh **Giảm vệt sáng**. Mặc định là 80 và 95 trên thang 100. Chọn **Thủ công** nếu muốn ép xử lý. Đặt một thanh về 0 để xem riêng hiệu quả của thanh kia. Nếu đèn hoặc chữ bị tối, hạ cường độ. Đặt nâng sáng và khử nhiễu về 0 nếu chỉ muốn thử giảm lóa.
+3. Nhấn **Chạy Phục hồi ảnh**. Khi xử lý có hiệu lực, mở thanh trượt, chọn **Trước giảm lóa** bên trái và **Ảnh thực tế** bên phải để so cùng mức khử nhiễu và nâng sáng. Có thể phóng to ROI và tải PNG. Bước 3, kho và ZIP dùng nguồn được chọn. Bản trước giảm lóa của nhánh ảnh thực tế nằm trong ZIP phiên dưới tên `step2_before_glare.png`.
+4. Chọn **Tắt** để quay về kết quả cũ. Khi gọi API trực tiếp, đặt `glare_mode` là `auto`, `manual` hoặc `off` (mặc định API), `halo_strength` và `streak_strength` từ 0 đến 100.
+
+Flare7K++ nhận ảnh giữ nguyên tỉ lệ với cạnh dài 512 pixel. Chương trình đệm mỗi chiều đến bội số 128, bỏ phần đệm sau suy luận, rồi đối chiếu ảnh sạch dự đoán và lớp lóa dự đoán. Chênh lệch từng kênh RGB được áp dụng cục bộ. Bộ lọc hình thái xét 36 hướng ở hai độ rộng để tách vệt dài khỏi quầng lan tỏa. Hai thanh chỉnh điều khiển hai thành phần riêng. Với ảnh có tín hiệu yếu, chế độ thủ công có thể tác động cả lên đường thẳng sáng trong cảnh.
+
+Ứng dụng giảm lóa trên ảnh ở mức sáng ban đầu trước khi khử nhiễu thích nghi và nâng sáng. Restormer nhận hiệu chỉnh trên ảnh đã khử nhiễu trước khi nâng sáng. Hai nhánh dùng chung bản đồ khi đầu vào không đổi. Baseline và DnCNN vẫn độc lập. Các số trên giao diện biểu thị cường độ lọc. Khi ứng dụng bỏ qua giảm lóa, nhánh ảnh thực tế vẫn có thể thay đổi vì khử nhiễu và nâng sáng.
+
+Nên so sánh cả vùng nền, biên chữ và nguồn đèn. Mô hình có thể bỏ sót bóng phản xạ màu tách xa nguồn, tia nắng và vệt mờ. Vùng cháy sáng có thể đã mất chi tiết. Nếu trời hoặc đèn thật bị đổi màu, hạ cường độ hoặc chọn Tắt, rồi chạy lại Bước 2.
+
+### Dùng Restormer và so sánh công bằng
+
+1. Tải ảnh bất kỳ ở Bước 1. Ứng dụng xử lý theo nội dung ảnh. Tệp gốc không bị ghi đè. Với ảnh chụp, để nhiễu giả lập bằng 0.
+2. Chọn **Chỉ khử nhiễu** và bật **So sánh thêm Restormer** rồi nhấn **Chạy Phục hồi ảnh**. Ba nhánh DnCNN, lọc thích nghi (Ảnh thực tế) và Restormer nhận chính xác cùng một đầu vào. Thanh khử nhiễu ảnh thực tế chỉ chỉnh bộ lọc thích nghi. Restormer chạy theo ô tối đa 160 × 160 px có chồng lấp và hòa trộn, không thu nhỏ thêm ở Bước 2. Kết quả có thể hơi khác suy luận toàn khung. Trên CPU có thể mất vài phút cho ảnh 1280 px.
+3. Soi cùng vùng ROI trên cả ba bản. Đối chiếu cả vùng phẳng và chi tiết nhỏ. Chọn **Restormer** làm nguồn Bước 3 nếu kết quả phù hợp. Lựa chọn này cũng quyết định ảnh được lưu vào kho sau Bước 3.
+4. Với ảnh tối, thử **Tự động** hoặc **Ban đêm** rồi chạy lại. Ứng dụng dùng lại kết quả Restormer nếu đầu vào không đổi và áp cùng mức nâng sáng với nhánh thích nghi. DnCNN giữ nguyên để đối chiếu. Có thể tải riêng bản Restormer gốc và bản đã chỉnh sáng hoặc giảm lóa. Không dùng bản nâng sáng để kết luận chất lượng khử nhiễu.
+
+Để chạy thử trên cả bộ ảnh từ manifest, dùng một thư mục kết quả mới.
+
+```powershell
+$env:STUDIO_RUNTIME_DIR="$PWD\.demo_runtime\compare"
+.\.venv\Scripts\python.exe -m scripts.compare_restormer --manifest data/real_photos/manifest.json --out dist/compare_run_01
+```
+
+Mỗi cảnh tạo sáu PNG gồm đầu vào, DnCNN, lọc thích nghi, Restormer, lọc thích nghi tự nâng sáng và Restormer ở cùng mức nâng sáng. `results.json` ghi thời gian từng phương pháp, độ sáng và mức thay đổi pixel. Mức thay đổi lớn hơn không đảm bảo chất lượng tốt hơn. Nếu tệp đã di chuyển vào thư mục con, lệnh chỉ dùng tệp cùng tên khi có đúng một kết quả trong thư mục của cảnh.
 
 ### Khi ghép 2–3 ảnh
 
 - Chụp cùng cảnh, giữ mức zoom và xoay máy tại chỗ. Chừa khoảng nửa khung chung giữa hai ảnh liền nhau nếu có thể. Với 3 ảnh, kiểm tra dòng tên tệp trước khi chạy, ảnh giữa phải được đánh dấu **(mốc)**.
 - Web dùng SIFT hoặc ORB rồi kiểm tra Homography bằng RANSAC. Với cảnh phẳng, web bù sáng và trộn theo khoảng cách. Nếu các góc ngang cùng kích thước có nhiều lớp dịch chuyển hoặc biến dạng lớn và đủ điểm ủng hộ, web tự chọn **Ghép ngang**. Thuật toán giữ tỉ lệ gốc, tìm đường nối chi phí thấp, hòa trộn hai dải tần và cắt về các hàng có dữ liệu ở mọi ảnh. Nhánh này không dùng điểm chọn tay.
 - Bấm **Tải ảnh ghép** để lấy PNG ngay ở Bước 1. Tỷ lệ inlier và phần chồng lấp đo ở bước kiểm tra hình học. Luôn xem ảnh cuối ở kích thước thật, nhất là vùng có vật chuyển động hoặc vật rất gần máy.
-- Ở Bước 2, mỗi cảnh mới có σ = 0. Để trống ô ảnh sạch với ảnh chụp thông thường. Với một ảnh sạch, có thể thử σ = 20 để đánh giá khử nhiễu giả lập. Nếu dùng tệp đối chiếu, chọn các ảnh chính trước rồi chọn bản sạch tương ứng. Web kiểm tra nội dung và thử căn chỉnh trước khi tính điểm. Mở mục **So sánh ảnh đầu vào và DnCNN bằng thanh trượt** để xem cùng vị trí.
+- Ở Bước 2, mỗi cảnh mới có σ = 0. Để trống ô ảnh sạch với ảnh chụp thông thường. Với một ảnh sạch, có thể thử σ = 20 để đánh giá khử nhiễu giả lập. Nếu dùng tệp đối chiếu, chọn các ảnh chính trước rồi chọn bản sạch tương ứng. Web kiểm tra nội dung và thử căn chỉnh trước khi tính điểm. Mở mục **So sánh trước và sau bằng thanh trượt** để xem cùng vị trí.
 - Máy chủ giữ tối đa 8 phiên xử lý trong một tiến trình. Khi có phiên mới, các phiên không dùng trong 60 phút và phiên ít dùng gần đây nhất vượt giới hạn sẽ được dọn. Xuất ZIP phiên hoặc lưu vào bộ sưu tập trước khi chuyển qua nhiều cảnh.
 
 ### Thử bảy ảnh thật của nhóm
@@ -165,7 +222,7 @@ models_cache/                 Tạo khi tải model, không đưa vào Git
 | Bước | Phương pháp | Đầu ra |
 |---|---|---|
 | 1 | SIFT/ORB, Lowe, RANSAC, kiểm tra homography, ghép phối cảnh hoặc ghép ngang tự chọn đường nối | Ảnh ghép, trạng thái, cặp điểm và mặt nạ hợp lệ |
-| 2 | Bilateral/NLM và Color Blind DnCNN | Ảnh đối chiếu, ROI, PSNR/SSIM khi có GT |
+| 2 | Bilateral/NLM, Color Blind DnCNN, lọc thích nghi, Restormer tùy chọn và nâng sáng ảnh thực tế | Ảnh đối chiếu, ROI, PSNR/SSIM khi có GT |
 | 3 | Depth Anything V2 Small và mặt nạ mềm | Độ sâu tương đối, biên và bokeh điều chỉnh được |
 | 4 | Multilingual SigLIP thống nhất cho ảnh/văn bản | Vector 768 chiều, tìm kiếm cosine Việt–Anh, export/import |
 
@@ -184,7 +241,7 @@ Kết quả ghi nhận trên **CPU, PyTorch 2.7.1+cpu**. Xem [verification.json]
 | Tìm kiếm ảnh thật | Đúng hạng 1 ở 5/5 câu tiếng Việt và 5/5 câu tiếng Anh trong kho riêng. |
 | Kiểm thử sau khi cập nhật ghép ảnh | Môi trường đầy đủ đạt 57 passed. Môi trường tối giản đạt 53 passed, 1 skipped vì thiếu Playwright. |
 
-Ảnh bàn học dùng cạnh dài 720 px mỗi góc, bốn ảnh đơn dùng 1280 px. Bộ ảnh thật không có ảnh sạch nên PSNR/SSIM bằng `null`, dùng so sánh ROI để đánh giá. Ảnh đưa vào Bước 3–4 là đầu ra DnCNN.
+Ảnh bàn học dùng cạnh dài 720 px mỗi góc, bốn ảnh đơn dùng 1280 px. Bộ ảnh thật không có ảnh sạch nên PSNR/SSIM bằng `null`, dùng so sánh ROI để đánh giá. Trong bộ kết quả benchmark đã lưu, ảnh đưa vào Bước 3–4 là đầu ra DnCNN.
 
 [Ảnh ghép tự động](examples_output/real_photos/desk_3view/step1_merged.png) rộng 1479 × 510 px với SIFT mặc định. Phần chữ và bàn phím giữ nguyên tỉ lệ, còn vệt nối nhẹ ở nền sau máy. [Ảnh đối chiếu thủ công](examples_output/real_photos/desk_manual.png), tạo bằng `scripts.desk_panorama`, dùng các điểm chọn riêng cho bộ ba này và chỉ để minh họa. Kết quả đo, kho và demo tự động sử dụng ảnh ghép tự động.
 

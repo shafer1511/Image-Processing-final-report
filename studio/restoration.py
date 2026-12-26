@@ -265,6 +265,9 @@ def restore_image(
     roi: tuple[int, int, int, int] | None = None,
     synthetic_noise_sigma: float = 0.0,
     valid_pixels: np.ndarray | None = None,
+    *,
+    cached_deep: np.ndarray | None = None,
+    cached_baseline: np.ndarray | None = None,
 ) -> RestorationResult:
     """Compare degraded input vs. classical baseline vs. pretrained 20-layer Color Blind DnCNN."""
     degraded = image.copy()
@@ -277,12 +280,16 @@ def restore_image(
         noisy = image.astype(np.float32) + rng.normal(0.0, sigma, size=image.shape).astype(np.float32)
         degraded = np.clip(np.round(noisy), 0, 255).astype(np.uint8)
 
-    start = perf_counter()
-    baseline = _denoise_baseline(degraded, method=baseline_method, strength=baseline_strength)
-    baseline_ms = (perf_counter() - start) * 1000
-    start = perf_counter()
-    deep = _denoise_dncnn(degraded)
-    deep_ms = (perf_counter() - start) * 1000
+    baseline_ms = deep_ms = 0.0
+    baseline, deep = cached_baseline, cached_deep
+    if baseline is None:
+        start = perf_counter()
+        baseline = _denoise_baseline(degraded, method=baseline_method, strength=baseline_strength)
+        baseline_ms = (perf_counter() - start) * 1000
+    if deep is None:
+        start = perf_counter()
+        deep = _denoise_dncnn(degraded)
+        deep_ms = (perf_counter() - start) * 1000
 
     clean_aligned: np.ndarray | None = None
     error_maps: dict[str, np.ndarray] | None = None
@@ -328,6 +335,14 @@ def restore_image(
         baseline_ms=baseline_ms,
         deep_ms=deep_ms,
     )
+
+
+def add_photo_comparison(result: RestorationResult, photo: np.ndarray, key: str = "photo") -> None:
+    """Compare against the same reference and valid region as the other methods."""
+    result.crops[f"{key}_crop"] = crop_roi(photo, result.roi)
+    if result.metrics is not None and result.error_maps is not None:
+        result.metrics[key] = _compute_metrics(photo, result.clean_aligned, result.metric_mask)
+        result.error_maps[f"{key}_err"] = _make_error_heatmap(photo, result.clean_aligned, result.metric_mask)
 
 
 def compare_baseline(result: RestorationResult, method: str, strength: float):

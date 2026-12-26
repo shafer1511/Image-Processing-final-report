@@ -75,9 +75,15 @@ async function refreshStatus() {
     devPill.className = `pill ${dev.device === "cuda" ? "pill-ok" : ""}`;
 
     const m = st.models;
+    $("glare-mode").dataset.available = m.flare7kpp ? "yes" : "no";
+    syncGlareControls();
+    $("use-restormer").disabled = !m.restormer;
+    $("restormer-status").textContent = m.restormer
+      ? "Tùy chọn, chạy chậm hơn trên CPU. Chọn Chỉ khử nhiễu để so ở độ sáng gốc."
+      : "Chưa có mô hình tùy chọn. Chạy python -m scripts.download_models --restormer rồi tải lại trang.";
     const readyCount = [m.dncnn, m.depth_anything, m.siglip_multilingual].filter(Boolean).length;
     const modPill = $("pill-models");
-    modPill.textContent = `Cache mô hình (ước tính): ${readyCount}/3`;
+    modPill.textContent = `Cache chính (ước tính): ${readyCount}/3`;
     modPill.title = `Thiếu cache trên đĩa: ${Object.keys(m).filter(k => !m[k]).join(", ") || "không"}. Mô hình đã nạp trong RAM vẫn dùng được. File cache chưa bảo đảm nạp thành công.`;
     modPill.className = `pill ${readyCount === 3 ? "pill-ok" : "pill-warn"}`;
 
@@ -124,6 +130,12 @@ async function runStep1(formData, loadingText) {
     const start = performance.now();
     const data = await apiFetch("/api/session/start", { method: "POST", body: formData });
     resetProcessingControls();
+    if (!formData.has("sample_id") && !data.has_clean_gt) {
+      $("glare-mode").value = $("glare-mode").disabled ? "off" : "auto";
+      syncGlareControls();
+      $("step2-forward-source").value = "photo";
+      $("wipe-source").value = "photo";
+    }
     data.elapsed = performance.now() - start;
     state.sessionId = data.session_id;
     state.step1 = data;
@@ -245,13 +257,62 @@ async function handleUseReference() {
 }
 
 /* ======================== STEP 2: RESTORATION ======================== */
+function markRestoreStale() {
+  if (!state.step2) return;
+  state.step2 = null;
+  resetDepthUI();
+  $("step2-results").classList.add("hidden");
+  $("btn-goto-step3").classList.add("hidden");
+  $("tab-step-3").disabled = true;
+  $("restore-stale").classList.remove("hidden");
+  hideAlert();
+}
+
+function syncGlareControls() {
+  const available = $("glare-mode").dataset.available === "yes";
+  const denoiseOnly = $("photo-mode").value === "denoise";
+  $("glare-mode").disabled = !available || denoiseOnly;
+  const disabled = $("glare-mode").disabled || $("glare-mode").value === "off";
+  $("halo-strength").disabled = $("streak-strength").disabled = disabled;
+  $("glare-help").textContent = !available
+    ? "Cài mô hình tùy chọn bằng python -m scripts.download_models --flare rồi tải lại trang."
+    : denoiseOnly ? "Chọn Tự động hoặc Ban đêm để dùng giảm lóa."
+    : "Ảnh thực tế và Restormer dùng chung vùng lóa. Vệt mảnh, bóng phản xạ màu và tia nắng có thể còn lại.";
+}
+
+function updateWipe() {
+  const data = state.step2;
+  if (!data) return;
+  const zoom = Number($("wipe-zoom").value);
+  const source = $("wipe-source").value;
+  const image = key => zoom ? data.crops[key + "_crop"] : data[key + "_url"];
+  $("wipe-input").src = image($("wipe-left").value);
+  $("wipe-left-label").textContent = $("wipe-left").selectedOptions[0].text;
+  $("wipe-deep").src = image(source);
+  $("wipe-label").textContent = $("wipe-source").selectedOptions[0].text;
+  const style = $("restore-wipe").style;
+  style.width = zoom ? data.roi[2] * zoom + "px" : "";
+  style.maxWidth = zoom ? "none" : "";
+  style.imageRendering = zoom > 1 ? "pixelated" : "";
+}
+
 async function runStep2() {
   if (!state.sessionId) return;
   resetDepthUI();
   hideAlert();
-  showLoading("Đang khử nhiễu (Baseline cổ điển + DnCNN 20 lớp)...");
+  const extra = $("use-restormer").checked;
+  showLoading(extra
+    ? "Đang chạy Restormer theo từng vùng ảnh và so với các phương pháp khác. CPU có thể mất vài phút…"
+    : "Đang xử lý ảnh thực tế và so sánh với Baseline, DnCNN...");
   try {
     const body = {
+      use_restormer: extra,
+      glare_mode: $("glare-mode").disabled ? "off" : $("glare-mode").value,
+      halo_strength: Number($("halo-strength").value),
+      streak_strength: Number($("streak-strength").value),
+      photo_mode: $("photo-mode").value,
+      photo_strength: Number($("photo-strength").value),
+      shadow_lift: Number($("shadow-lift").value),
       baseline_method: $("baseline-method").value,
       baseline_strength: parseFloat($("baseline-strength").value),
       synthetic_noise_sigma: parseFloat($("synthetic-sigma").value),
@@ -261,17 +322,29 @@ async function runStep2() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+    if (extra && !data.restormer_url) throw new Error("Máy chủ chưa hỗ trợ Restormer. Hãy khởi động lại máy chủ.");
     state.step2 = data;
     renderStep2(data);
     $("tab-step-3").disabled = false;
     $("btn-goto-step3").classList.remove("hidden");
-    showAlert("Bước 2 hoàn tất", "Đã khử nhiễu và đồng bộ vùng soi chi tiết ROI giữa ảnh hỏng, Baseline cổ điển và DnCNN.", "success");
+    showAlert("Bước 2 hoàn tất", "Đã xử lý các phương pháp trên cùng đầu vào. Nhấn vào ảnh đầu vào để soi chi tiết.", "success");
     return data;
   } catch (err) {
     showAlert("Lỗi Bước 2 (Phục hồi ảnh)", err.message, "error", err.hint);
   } finally {
     hideLoading();
   }
+}
+
+function setRestormerResults(enabled) {
+  for (const id of ["restormer-card", "restormer-crop-card", "restormer-error-card", "download-restormer"]) {
+    $(id).classList.toggle("hidden", !enabled);
+  }
+  for (const id of ["wipe-source", "step2-forward-source"]) {
+    $(id).querySelector('[value="restormer"]').disabled = !enabled;
+    if (!enabled && $(id).value === "restormer") $(id).value = "photo";
+  }
+  if (!enabled) $("download-raw").classList.add("hidden");
 }
 
 function renderStep2(data) {
@@ -282,8 +355,39 @@ function renderStep2(data) {
   $("img-s2-degraded").src = data.degraded_url;
   $("img-s2-baseline").src = data.baseline_url;
   $("img-s2-deep").src = data.deep_url;
-  $("wipe-input").src = data.degraded_url;
-  $("wipe-deep").src = data.deep_url;
+  $("restore-stale").classList.add("hidden");
+  $("img-s2-photo").src = data.photo_url;
+  $("download-photo").href = data.photo_url;
+  const lift = data.photo_info.applied_shadows;
+  const hasRestormer = Boolean(data.restormer_url);
+  setRestormerResults(hasRestormer);
+  const glare = data.photo_info.glare || { status: "off" };
+  const applied = glare.status === "applied";
+  const messages = {
+    applied: `Đã áp dụng bộ lọc · Quầng ${glare.halo}/100 · Vệt ${glare.streak}/100. Đây là cường độ lọc. Mở thanh trượt để kiểm tra kết quả.`,
+    weak: "Không đủ tín hiệu để hiệu chỉnh. Ảnh vẫn giữ kết quả khử nhiễu và nâng sáng.",
+    bright: "Không thấy vùng sáng mạnh, đã bỏ qua giảm lóa.",
+    off: "",
+  };
+  $("glare-result").textContent = messages[glare.status];
+  $("wipe-left").querySelector('[value="before_glare"]').disabled = !applied;
+  $("wipe-left").value = applied && !hasRestormer ? "before_glare" : "degraded";
+  if (applied && !hasRestormer) $("wipe-source").value = "photo";
+  const restormerLabel = "Restormer" + (lift ? " + nâng sáng" : "") + (applied ? " + giảm lóa" : "");
+  if (hasRestormer) {
+    $("img-s2-restormer").src = data.restormer_url;
+    $("restormer-title").textContent = "5. " + restormerLabel;
+    $("download-restormer").href = data.restormer_url;
+    $("download-raw").href = data.restormer_raw_url;
+    $("download-raw").classList.toggle("hidden", !lift && !applied);
+    $("wipe-source").value = "restormer";
+    for (const id of ["wipe-source", "step2-forward-source"]) {
+      $(id).querySelector('[value="restormer"]').textContent = restormerLabel;
+    }
+  }
+  $("photo-info").textContent = `Khử nhiễu ${$("photo-strength").value}/100 · ` +
+    (lift ? `Nâng sáng vùng tối ${lift}/100. Vùng cháy sáng có thể đã mất chi tiết.` : "Giữ độ sáng gốc.");
+  updateWipe();
 
   updateRoiUI(data.roi, data.image_size, data.crops);
 
@@ -291,23 +395,30 @@ function renderStep2(data) {
   $("gt-alignment-note").textContent =
     gtNote ||
     (!data.metrics
-      ? "Chế độ ảnh thực tế không kèm ảnh sạch đối chiếu (Ground Truth): đánh giá trực quan qua 3 phiên bản và vùng phóng to ROI đồng bộ ở trên."
+      ? "Chế độ ảnh thực tế không kèm ảnh sạch đối chiếu (Ground Truth): đánh giá trực quan qua các phiên bản và vùng phóng to ROI đồng bộ ở trên."
       : "");
   if (data.metrics && data.error_maps) {
     $("step2-metrics-wrap").classList.remove("hidden");
     const rows = [
-      { label: "Ảnh đầu vào (Nhiễu)", m: data.metrics.degraded, best: false },
-      { label: `Baseline cổ điển (${data.baseline_method.toUpperCase()})`, m: data.metrics.baseline, best: data.metrics.baseline.psnr > data.metrics.deep.psnr },
-      { label: "DnCNN 20 lớp (Nhóm chọn)", m: data.metrics.deep, best: data.metrics.deep.psnr >= data.metrics.baseline.psnr },
+      { label: "Ảnh đầu vào", m: data.metrics.degraded },
+      { label: `Baseline cổ điển (${data.baseline_method.toUpperCase()})`, m: data.metrics.baseline },
+      { label: "DnCNN 20 lớp", m: data.metrics.deep },
+      { label: "Ảnh thực tế", m: data.metrics.photo },
     ];
+    if (hasRestormer) {
+      rows.push({ label: restormerLabel, m: data.metrics.restormer });
+      $("err-restormer").src = data.error_maps.restormer_err;
+    }
+    const bestPsnr = Math.max(...rows.map(row => row.m.psnr));
     $("step2-metrics-body").innerHTML = rows
       .map(
         (r) =>
-          `<tr class="${r.best ? "best-row" : ""}"><td>${r.label}</td><td>${r.m.psnr.toFixed(2)} dB</td><td>${r.m.ssim.toFixed(4)}</td></tr>`
+          `<tr class="${r.m.psnr === bestPsnr ? "best-row" : ""}"><td>${r.label}</td><td>${r.m.psnr.toFixed(2)} dB</td><td>${r.m.ssim.toFixed(4)}</td></tr>`
       )
       .join("");
     $("err-degraded").src = data.error_maps.degraded_err;
     $("err-baseline").src = data.error_maps.baseline_err;
+    $("err-photo").src = data.error_maps.photo_err;
     $("err-deep").src = data.error_maps.deep_err;
   } else {
     $("step2-metrics-wrap").classList.add("hidden");
@@ -327,6 +438,8 @@ function updateRoiUI(roi, imgSize, crops) {
 
   $("crop-degraded").src = crops.degraded_crop;
   $("crop-baseline").src = crops.baseline_crop;
+  $("crop-photo").src = crops.photo_crop;
+  if (crops.restormer_crop) $("crop-restormer").src = crops.restormer_crop;
   $("crop-deep").src = crops.deep_crop;
 
   if (crops.clean_crop) {
@@ -339,6 +452,7 @@ function updateRoiUI(roi, imgSize, crops) {
 
 async function handleRoiClick(ev) {
   if (!state.sessionId || !state.step2) return;
+  const active = state.step2;
   const imgEl = $("img-s2-degraded");
   const rect = imgEl.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
@@ -356,7 +470,10 @@ async function handleRoiClick(ev) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ x: newX, y: newY, w: roiW, h: roiH }),
     });
-    state.step2.roi = res.roi;
+    if (active !== state.step2) return;
+    active.roi = res.roi;
+    active.crops = res.crops;
+    updateWipe();
     updateRoiUI(res.roi, state.step2.image_size, res.crops);
   } catch (err) {
     showAlert("Lỗi cập nhật vùng ROI", err.message, "error");
@@ -604,6 +721,19 @@ function resetAlignmentControls() {
 }
 
 function resetProcessingControls() {
+  $("use-restormer").checked = false;
+  setRestormerResults(false);
+  $("restore-stale").classList.add("hidden");
+  $("wipe-source").value = "deep";
+  $("wipe-zoom").value = "0";
+  $("photo-mode").value = "auto";
+  $("glare-mode").value = "off";
+  $("halo-strength-val").textContent = $("halo-strength").value = "80";
+  $("streak-strength-val").textContent = $("streak-strength").value = "95";
+  syncGlareControls();
+  $("shadow-lift").disabled = false;
+  $("photo-strength-val").textContent = $("photo-strength").value = "55";
+  $("shadow-lift-val").textContent = $("shadow-lift").value = "65";
   $("wipe-position").value = "50";
   $("restore-wipe").style.setProperty("--split", "50%");
   $("baseline-method").value = "nlm";
@@ -741,8 +871,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("ratio-input").addEventListener("input", (e) => ($("ratio-val").textContent = parseFloat(e.target.value).toFixed(2)));
   $("ransac-input").addEventListener("input", (e) => ($("ransac-val").textContent = parseFloat(e.target.value).toFixed(1)));
-  $("baseline-strength").addEventListener("input", (e) => ($("baseline-strength-val").textContent = e.target.value));
-  $("synthetic-sigma").addEventListener("input", (e) => ($("synthetic-sigma-val").textContent = e.target.value));
 
   $("depth-blur").addEventListener("input", (e) => {
     $("depth-blur-val").textContent = e.target.value;
@@ -788,6 +916,21 @@ document.addEventListener("DOMContentLoaded", () => {
     switchStep(2);
     if (!state.step2) await runStep2();
   });
+  for (const id of ["glare-mode", "halo-strength", "streak-strength", "use-restormer", "photo-mode", "photo-strength", "shadow-lift", "baseline-method", "baseline-strength", "synthetic-sigma"]) {
+    $(id).addEventListener("input", () => {
+      if ($(id + "-val")) $(id + "-val").textContent = $(id).value;
+      syncGlareControls();
+      $("shadow-lift").disabled = $("photo-mode").value === "denoise";
+      if (!$("use-restormer").checked) setRestormerResults(false);
+      markRestoreStale();
+    });
+  }
+  $("wipe-left").addEventListener("change", updateWipe);
+  $("wipe-source").addEventListener("change", () => {
+    if ($("wipe-source").value !== "photo") $("wipe-left").value = "degraded";
+    updateWipe();
+  });
+  $("wipe-zoom").addEventListener("change", updateWipe);
   $("btn-run-step2").addEventListener("click", runStep2);
   $("roi-click-target").addEventListener("click", handleRoiClick);
   $("btn-goto-step3").addEventListener("click", async () => {

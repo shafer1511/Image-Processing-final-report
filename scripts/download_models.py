@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import argparse
+import shutil
+import zipfile
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -67,6 +71,63 @@ def download_dncnn() -> Path:
     return _with_retries("DnCNN download", _fetch)
 
 
+def download_restormer() -> Path:
+    from studio.restormer import URL, WEIGHTS, read_model
+
+    WEIGHTS.parent.mkdir(parents=True, exist_ok=True)
+    if WEIGHTS.is_file():
+        try:
+            read_model(WEIGHTS)
+            print(f"[OK] Restormer Real Denoising verified: {WEIGHTS}")
+            return WEIGHTS
+        except (ValueError, RuntimeError, OSError) as exc:
+            print(f"[WARN] Invalid local Restormer checkpoint: {exc}")
+
+    def fetch() -> Path:
+        with tempfile.TemporaryDirectory(dir=WEIGHTS.parent) as temp:
+            target = Path(temp) / WEIGHTS.name
+            print(f"Downloading Restormer Real Denoising from {URL}", flush=True)
+            urllib.request.urlretrieve(URL, target)
+            read_model(target)
+            target.replace(WEIGHTS)
+            print(f"[OK] Verified and saved {WEIGHTS}")
+            return WEIGHTS
+
+    return _with_retries("Restormer download", fetch)
+
+
+def download_flare() -> Path:
+    from studio.glare import URL, WEIGHTS, read_model
+
+    WEIGHTS.parent.mkdir(parents=True, exist_ok=True)
+    if WEIGHTS.is_file():
+        try:
+            read_model(WEIGHTS)
+            print(f"[OK] Flare7K++ verified: {WEIGHTS}")
+            return WEIGHTS
+        except (OSError, ValueError, RuntimeError) as exc:
+            print(f"[WARN] Invalid local Flare7K++ checkpoint: {exc}")
+
+    def fetch() -> Path:
+        with tempfile.TemporaryDirectory(dir=WEIGHTS.parent) as temp:
+            archive = Path(temp) / "flare.zip"
+            target = Path(temp) / WEIGHTS.name
+            print("Downloading official Flare7K++ checkpoint", flush=True)
+            with urllib.request.urlopen(URL, timeout=120) as src, archive.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
+            with zipfile.ZipFile(archive) as z:
+                if z.getinfo("net_g_last.pth").file_size != 82_605_273:
+                    raise ValueError("Unexpected Flare7K++ checkpoint size")
+                with z.open("net_g_last.pth") as src, target.open("wb") as dst:
+                    shutil.copyfileobj(src, dst)
+            read_model(target)
+            target.replace(WEIGHTS)
+            print(f"[OK] Verified and saved {WEIGHTS}")
+            return WEIGHTS
+
+    return _with_retries("Flare7K++ download", fetch)
+
+
 def download_depth_model() -> None:
     from transformers import AutoImageProcessor, AutoModelForDepthEstimation
 
@@ -92,6 +153,16 @@ def download_siglip_model() -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--restormer", action="store_true", help="Only install optional Restormer Real Denoising")
+    parser.add_argument("--flare", action="store_true", help="Install optional Flare7K++ for glare reduction")
+    args = parser.parse_args()
+    if args.restormer:
+        download_restormer()
+    if args.flare:
+        download_flare()
+    if args.restormer or args.flare:
+        return 0
     download_dncnn()
     download_depth_model()
     download_siglip_model()

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from pathlib import Path
 
 from studio.alignment import AlignmentResult, align_and_stitch
 from studio.config import InputValidationError
@@ -73,9 +72,8 @@ def test_invalid_image_count_raises() -> None:
 
 
 @pytest.mark.parametrize("detector", ["sift", "orb"])
-def test_panorama_preserves_reference_edges_and_uses_both_wings(detector):
-    folder = Path(__file__).resolve().parents[1] / "data/real_photos/desk_3view"
-    images = [load_rgb_image(path) for path in sorted(folder.glob("bottle_laptop*.png"))]
+def test_panorama_preserves_reference_edges_and_uses_both_wings(detector, desk_views):
+    images = [load_rgb_image(path) for path in desk_views]
     result = align_and_stitch(images, detector=detector)
     assert result.status == "accepted"
     assert result.valid_pixels.all()  # no black corner triangles

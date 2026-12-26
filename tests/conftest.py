@@ -63,3 +63,14 @@ def coffee_views(samples_dir: Path) -> list[np.ndarray]:
 @pytest.fixture(scope="session")
 def unrelated_views(samples_dir: Path) -> list[np.ndarray]:
     return [load_rgb_image(samples_dir / "error_different_scenes" / f"view_{i}.png") for i in (1, 2)]
+
+
+@pytest.fixture
+def desk_views():
+    """The same three desk inputs may be grouped under test_1 on the local machine."""
+    root = SAMPLES_DIR.parent / "real_photos" / "desk_3view"
+    for folder in (root, root / "test_1"):
+        paths = [folder / f"bottle_laptop{i:02d}.png" for i in (1, 2, 3)]
+        if all(p.is_file() for p in paths):
+            return paths
+    pytest.fail(f"Missing desk photos under {root}")

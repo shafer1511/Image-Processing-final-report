@@ -11,7 +11,7 @@ import uuid
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 from fastapi import FastAPI, File, Form, Request, UploadFile
@@ -34,8 +34,10 @@ from studio.config import (
     get_device_info,
 )
 from studio.depth_effects import apply_depth_effect, estimate_depth, is_depth_model_cached
-from studio.image_io import decode_image_bytes, load_rgb_image, save_rgb_image
-from studio.restoration import build_roi_crops, is_dncnn_available, restore_image
+from studio.image_io import crop_roi, decode_image_bytes, load_rgb_image, save_rgb_image
+from studio import glare, restormer
+from studio.photo_restore import restore_photo
+from studio.restoration import add_photo_comparison, build_roi_crops, is_dncnn_available, restore_image
 from studio.semantic_archive import ArchiveItem, SemanticArchive, is_siglip_cached
 
 ensure_runtime_dirs()
@@ -62,6 +64,11 @@ class SessionState:
     # Step 2 artifacts
     degraded_image: np.ndarray | None = None
     baseline_image: np.ndarray | None = None
+    photo_image: np.ndarray | None = None
+    before_glare: np.ndarray | None = None
+    glare_maps: glare.GlareEstimate | None = None
+    restormer_raw: np.ndarray | None = None
+    restormer_image: np.ndarray | None = None
     deep_image: np.ndarray | None = None
     clean_aligned_image: np.ndarray | None = None
     roi: tuple[int, int, int, int] | None = None
@@ -88,8 +95,11 @@ def _invalidate_depth(sess: SessionState) -> None:
 
 def _invalidate_restoration(sess: SessionState) -> None:
     _invalidate_depth(sess)
-    for name in ("degraded_image", "baseline_image", "deep_image", "clean_aligned_image", "roi", "restoration_metrics"):
+    for name in ("degraded_image", "baseline_image", "deep_image", "photo_image",
+                 "restormer_raw", "restormer_image", "clean_aligned_image", "roi", "restoration_metrics"):
         setattr(sess, name, None)
+    sess.before_glare = None
+    sess.glare_maps = None
     sess.gt_alignment_note = ""
     sess.restore_params.clear()
     for png in sess.session_dir.glob("step2_*.png"):
@@ -155,6 +165,13 @@ def _serialize_archive_item(item: ArchiveItem) -> dict[str, Any]:
 
 
 class RestoreRequest(BaseModel):
+    use_restormer: bool = False
+    glare_mode: Literal["off", "auto", "manual"] = "off"
+    halo_strength: float = Field(default=80, ge=0, le=100)
+    streak_strength: float = Field(default=95, ge=0, le=100)
+    photo_mode: Literal["auto", "denoise", "night"] = "auto"
+    photo_strength: float = Field(default=55, ge=0, le=100)
+    shadow_lift: float = Field(default=65, ge=0, le=100)
     baseline_method: str = "nlm"
     baseline_strength: float = Field(default=10.0, ge=1.0, le=35.0)
     synthetic_noise_sigma: float = Field(default=0.0, ge=0.0, le=60.0)
@@ -169,7 +186,7 @@ class RoiRequest(BaseModel):
 
 
 class DepthRequest(BaseModel):
-    source: str = "deep"  # "deep" | "baseline"
+    source: str = "deep"  # "deep" | "baseline" | "photo" | "restormer"
     blur_strength: float = Field(default=16.0, ge=0.0, le=40.0)
     focus_threshold: float = Field(default=0.50, ge=0.05, le=0.95)
     feather_width: float = Field(default=0.18, ge=0.02, le=0.50)
@@ -251,6 +268,8 @@ async def api_status() -> dict[str, Any]:
         "device": get_device_info(),
         "models": {
             "dncnn": is_dncnn_available(),
+            "restormer": restormer.is_available(),
+            "flare7kpp": glare.is_available(),
             "depth_anything": is_depth_model_cached(),
             "siglip_multilingual": is_siglip_cached(),
         },
@@ -402,18 +421,72 @@ async def api_session_restore(session_id: str, req: RestoreRequest) -> dict[str,
     if req.roi is not None and len(req.roi) == 4:
         roi_tuple = (int(req.roi[0]), int(req.roi[1]), int(req.roi[2]), int(req.roi[3]))
 
+    valid = None if sess.used_reference_fallback else sess.alignment.valid_pixels
+    # Input is fixed within one session. Switching to the reference clears all results.
+    # Synthetic noise is deterministic for each sigma.
+    prev = sess.restore_params
+    same_input = prev.get("synthetic_noise_sigma") == req.synthetic_noise_sigma
+    same_baseline = (same_input and prev.get("baseline_method") == req.baseline_method
+                     and prev.get("baseline_strength") == req.baseline_strength)
     res = restore_image(
         sess.step2_input_image,
         clean_gt=sess.clean_gt_image,
         baseline_method=req.baseline_method,
         baseline_strength=req.baseline_strength,
-        roi=roi_tuple,
+        roi=roi_tuple or sess.roi,
+        cached_deep=sess.deep_image if same_input else None,
+        cached_baseline=sess.baseline_image if same_baseline else None,
         synthetic_noise_sigma=req.synthetic_noise_sigma,
-        valid_pixels=(None if sess.used_reference_fallback else sess.alignment.valid_pixels),
+        valid_pixels=valid,
     )
+    photo, photo_info = restore_photo(
+        res.degraded_image, mode=req.photo_mode, strength=req.photo_strength,
+        shadows=req.shadow_lift, valid_pixels=valid,
+    )
+    maps, glare_info = glare.plan(
+        res.degraded_image, mode="off" if req.photo_mode == "denoise" else req.glare_mode,
+        halo=req.halo_strength, streak=req.streak_strength, median=photo_info["median_luma"],
+        cached=sess.glare_maps if same_input else None,
+    )
+    photo_info["glare"] = glare_info
+    apply_correction = glare_info["status"] == "applied"
+    before_glare = photo
+    if apply_correction:
+        # Remove flare in the same exposure space as the model. Lifting
+        # shadows first leaves dark bands where bright rays used to be.
+        corrected = glare.apply_glare(res.degraded_image, maps, glare_info["halo"], glare_info["streak"], valid)
+        if np.array_equal(corrected, res.degraded_image):
+            glare_info.update(status="weak", halo=0., streak=0.)
+            apply_correction = False
+        else:
+            res.crops["before_glare_crop"] = crop_roi(before_glare, res.roi)
+            photo, _ = restore_photo(
+                corrected, mode="night", strength=req.photo_strength,
+                shadows=photo_info["applied_shadows"], valid_pixels=valid,
+            )
+    add_photo_comparison(res, photo)
+    raw = restored = None
+    if req.use_restormer:
+        # Reuse only raw inference. DnCNN and the adaptive filter are independent branches.
+        raw = sess.restormer_raw if same_input else None
+        if raw is None:
+            raw = restormer.denoise(res.degraded_image, valid)
+        restored = raw
+        if apply_correction:
+            restored = glare.apply_glare(raw, maps, glare_info["halo"], glare_info["streak"], valid)
+        lift = photo_info["applied_shadows"]
+        if lift:
+            restored, _ = restore_photo(restored, mode="night", strength=0, shadows=lift, valid_pixels=valid)
+        add_photo_comparison(res, restored, "restormer")
 
     _invalidate_restoration(sess)
     sess.restore_params = req.model_dump(exclude={"roi"})
+    sess.restore_params["photo_info"] = photo_info
+    sess.before_glare = before_glare if apply_correction else None
+    sess.glare_maps = maps
+    sess.restormer_raw = raw
+    sess.restormer_image = restored
+    sess.photo_image = photo
     sess.degraded_image = res.degraded_image
     sess.baseline_image = res.baseline_image
     sess.deep_image = res.deep_image
@@ -426,6 +499,19 @@ async def api_session_restore(session_id: str, req: RestoreRequest) -> dict[str,
     sdir = sess.session_dir
     save_rgb_image(res.degraded_image, sdir / "step2_degraded.png")
     save_rgb_image(res.baseline_image, sdir / "step2_baseline.png")
+    save_rgb_image(photo, sdir / "step2_photo.png")
+    before_glare_url = None
+    if apply_correction:
+        save_rgb_image(before_glare, sdir / "step2_before_glare.png")
+        before_glare_url = _session_url(session_id, "step2_before_glare.png", bust=True)
+    restormer_url = raw_url = None
+    if restored is not None:
+        save_rgb_image(restored, sdir / "step2_restormer.png")
+        restormer_url = _session_url(session_id, "step2_restormer.png", bust=True)
+        raw_url = restormer_url
+        if raw is not restored:
+            save_rgb_image(raw, sdir / "step2_restormer_raw.png")
+            raw_url = _session_url(session_id, "step2_restormer_raw.png", bust=True)
     save_rgb_image(res.deep_image, sdir / "step2_deep.png")
     save_rgb_image(res.deep_image, sdir / "step2_restored.png")
 
@@ -456,6 +542,11 @@ async def api_session_restore(session_id: str, req: RestoreRequest) -> dict[str,
         "roi": list(res.roi),
         "degraded_url": _session_url(session_id, "step2_degraded.png", bust=True),
         "baseline_url": _session_url(session_id, "step2_baseline.png", bust=True),
+        "photo_url": _session_url(session_id, "step2_photo.png", bust=True),
+        "photo_info": photo_info,
+        "before_glare_url": before_glare_url,
+        "restormer_url": restormer_url,
+        "restormer_raw_url": raw_url,
         "deep_url": _session_url(session_id, "step2_deep.png", bust=True),
         "clean_aligned_url": clean_url,
         "crops": crop_urls,
@@ -478,6 +569,12 @@ async def api_session_roi(session_id: str, req: RoiRequest) -> dict[str, Any]:
         (req.x, req.y, req.w, req.h),
         clean_aligned=sess.clean_aligned_image,
     )
+    if sess.before_glare is not None:
+        crops["before_glare_crop"] = crop_roi(sess.before_glare, clamped)
+    if sess.photo_image is not None:
+        crops["photo_crop"] = crop_roi(sess.photo_image, clamped)
+    if sess.restormer_image is not None:
+        crops["restormer_crop"] = crop_roi(sess.restormer_image, clamped)
     sess.roi = clamped
     crop_urls: dict[str, str] = {}
     for key, arr in crops.items():
@@ -503,10 +600,11 @@ async def api_session_depth(session_id: str, req: DepthRequest) -> dict[str, Any
         raise InputValidationError("Cần hoàn tất Bước 2 (Phục hồi ảnh) trước khi sang Bước 3 (Xử lý theo chiều sâu).")
 
     src_key = req.source.strip().lower()
-    if src_key not in ("deep", "baseline"):
-        raise InputValidationError("Nguồn ảnh Bước 3 phải là 'deep' (DnCNN) hoặc 'baseline'.")
-
-    restored_img = sess.deep_image if src_key == "deep" else sess.baseline_image
+    sources = {"deep": sess.deep_image, "baseline": sess.baseline_image,
+               "photo": sess.photo_image, "restormer": sess.restormer_image}
+    restored_img = sources.get(src_key)
+    if restored_img is None:
+        raise InputValidationError("Hãy chọn nguồn đã chạy ở Bước 2 (photo, deep, baseline hoặc restormer).")
 
     if src_key not in sess.depth_maps:
         sess.depth_maps[src_key] = estimate_depth(restored_img)

@@ -824,3 +824,16 @@ input[type="range"] {
 .wipe:focus-within { outline: 2px solid var(--accent); }
 .card > summary { cursor: pointer; font-weight: 600; }
 #file-count-hint { overflow-wrap: anywhere; }
+
+.restore-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.restore-extra label { display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; }
+.restore-extra input { width: auto; }
+#step2-results .compare-grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); }

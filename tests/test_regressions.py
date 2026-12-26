@@ -220,3 +220,126 @@ def test_uploaded_gt_and_reference_clear_stale_files(client):
     assert client.post("/api/archive/add", json={"session_id": start["session_id"]}).status_code == 422
     with zipfile.ZipFile(io.BytesIO(client.get(base + "/export").content)) as zf:
         assert not any(name.startswith(("step2_", "step3_")) for name in zf.namelist())
+
+
+def test_photo_branch_same_input_roi_depth_and_metrics(client):
+    sid = client.post("/api/session/start", data={"sample_id": "cat_single"}).json()["session_id"]
+    base = f"/api/session/{sid}"
+    assert client.post(base + "/restore", json={"photo_strength": 101}).status_code == 422
+    assert client.post(base + "/restore", json={"photo_mode": "bad"}).status_code == 422
+    result = client.post(base + "/restore", json={
+        "photo_strength": 0, "photo_mode": "denoise", "synthetic_noise_sigma": 15,
+    }).json()
+    assert result["metrics"]["photo"] == result["metrics"]["degraded"]
+    assert result["metrics"]["photo"]["psnr"] < 40
+    assert client.get(result["error_maps"]["photo_err"]).is_success
+    roi = client.post(base + "/roi", json={"x": 22, "y": 7}).json()["crops"]
+    assert client.get(roi["photo_crop"]).content == client.get(roi["degraded_crop"]).content
+    result = client.post(base + "/restore", json={"photo_mode": "night"}).json()
+    depth = client.post(base + "/depth", json={"source": "photo"}).json()
+    assert depth["source"] == "photo"
+    assert client.get(depth["restored_url"]).content == client.get(result["photo_url"]).content
+    assert client.get(result["photo_url"]).content != client.get(result["deep_url"]).content
+
+
+def test_reuse_comparisons_only_for_same_session_input(client, monkeypatch):
+    calls = []
+    def record(name, image):
+        calls.append(name)
+        return image.copy()
+
+    monkeypatch.setattr(restoration, "_denoise_dncnn", lambda im: record("deep", im))
+    monkeypatch.setattr(restoration, "_denoise_baseline", lambda im, **kw: record("baseline", im))
+    sid = client.post("/api/session/start", data={"sample_id": "cat_single"}).json()["session_id"]
+    base = f"/api/session/{sid}"
+    assert client.post(base + "/restore", json={}).is_success
+    roi = client.post(base + "/roi", json={"x": 2, "y": 8}).json()["roi"]
+    assert client.post(base + "/restore", json={"shadow_lift": 20}).json()["roi"] == roi
+    assert calls == ["baseline", "deep"]
+    assert client.post(base + "/restore", json={"baseline_strength": 12}).is_success
+    assert calls == ["baseline", "deep", "baseline"]
+    assert client.post(base + "/restore", json={"synthetic_noise_sigma": 12}).is_success
+    assert calls[3:] == ["baseline", "deep"]
+    assert client.post(base + "/use-reference").is_success
+    assert client.post(base + "/restore", json={"synthetic_noise_sigma": 12}).is_success
+    assert calls[5:] == ["baseline", "deep"]
+
+
+def test_restormer_optional_comparison_cache_and_source(client, monkeypatch):
+    calls = []
+
+    def denoise(image, valid):
+        calls.append(image.copy())
+        return 255 - image
+
+    monkeypatch.setattr(web.restormer, "denoise", denoise)
+    sid = client.post("/api/session/start", data={"sample_id": "cat_single"}).json()["session_id"]
+    base = f"/api/session/{sid}"
+    params = {"synthetic_noise_sigma": 5, "photo_mode": "denoise"}
+    assert client.post(base + "/restore", json=params).json()["restormer_url"] is None
+    assert not calls
+    assert client.post(base + "/depth", json={"source": "restormer"}).status_code == 422
+    params["use_restormer"] = True
+    first = client.post(base + "/restore", json=params).json()
+    assert first["restormer_url"] == first["restormer_raw_url"]
+    assert "restormer" in first["metrics"] and "restormer_err" in first["error_maps"]
+    assert np.array_equal(calls[0], web._SESSIONS[sid].degraded_image)
+    raw = client.get(first["restormer_url"]).content
+    roi = client.post(base + "/roi", json={"x": 5, "y": 9}).json()
+    assert client.get(roi["crops"]["restormer_crop"]).is_success
+    params["photo_mode"] = "night"
+    lit = client.post(base + "/restore", json=params).json()
+    assert len(calls) == 1
+    assert client.get(lit["restormer_raw_url"]).content == raw
+    chosen = client.get(lit["restormer_url"]).content
+    assert chosen != raw
+    depth = client.post(base + "/depth", json={"source": "restormer"}).json()
+    assert client.get(depth["restored_url"]).content == chosen
+    params["synthetic_noise_sigma"] = 15
+    assert client.post(base + "/restore", json=params).is_success
+    assert len(calls) == 2 and not np.array_equal(*calls)
+    assert client.post(base + "/restore", json={}).is_success
+    assert client.get(lit["restormer_url"]).json()["error"] == "media_not_found"
+    assert client.post(base + "/depth", json={"source": "restormer"}).status_code == 422
+
+
+def test_glare_roi_export_invalidation_and_independent_denoising(client, monkeypatch):
+    calls = []
+
+    def estimate(image):
+        calls.append(image.copy())
+        m = np.ones((32, 32), np.float32) * .65
+        return web.glare.GlareEstimate(m, np.zeros((32, 32, 3), np.float32), m, .7)
+
+    monkeypatch.setattr(web.glare, "estimate", estimate)
+    monkeypatch.setattr(web.restormer, "denoise", lambda image, valid: image.copy())
+    sid = client.post("/api/session/start", data={"sample_id": "cat_single"}).json()["session_id"]
+    base = f"/api/session/{sid}"
+    assert client.post(base + "/restore", json={"halo_strength": 101}).status_code == 422
+    assert client.post(base + "/restore", json={"glare_mode": "unknown"}).status_code == 422
+    params = {"use_restormer": True, "glare_mode": "manual", "shadow_lift": 0}
+    one = client.post(base + "/restore", json=params).json()
+    assert len(calls) == 1
+    assert np.array_equal(calls[0], web._SESSIONS[sid].degraded_image)
+    assert one["photo_info"]["glare"]["status"] == "applied"
+    corrected = client.get(one["photo_url"]).content
+    assert client.get(one["before_glare_url"]).content != corrected
+    assert client.get(one["restormer_raw_url"]).content != client.get(one["restormer_url"]).content
+    assert "before_glare_crop" in one["crops"]
+    roi = client.post(base + "/roi", json={"x": 10, "y": 9}).json()
+    assert client.get(roi["crops"]["before_glare_crop"]).is_success
+    depth = client.post(base + "/depth", json={"source": "photo"}).json()
+    assert client.get(depth["restored_url"]).content == corrected
+    with zipfile.ZipFile(io.BytesIO(client.get(base + "/export").content)) as zf:
+        assert zf.read("step2_restored.png") == corrected
+        assert "step2_before_glare.png" in zf.namelist()
+    params["halo_strength"] = 30
+    two = client.post(base + "/restore", json=params).json()
+    assert len(calls) == 1 and client.get(two["photo_url"]).content != corrected
+    params["synthetic_noise_sigma"] = 10
+    assert client.post(base + "/restore", json=params).is_success
+    assert len(calls) == 2
+    params["photo_mode"] = "denoise"
+    off = client.post(base + "/restore", json=params).json()
+    assert off["before_glare_url"] is None
+    assert client.get(one["before_glare_url"]).json()["error"] == "media_not_found"

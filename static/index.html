@@ -165,8 +165,8 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Bước 2: Phục hồi ảnh — Khử nhiễu (Cổ điển vs. DnCNN Deep Learning)</h2>
-            <p class="muted">So sánh ảnh đầu vào bị nhiễu, mốc cổ điển (Non-Local Means / Bilateral) và mô hình học sâu DnCNN 20 lớp.</p>
+            <h2>Bước 2: Khử nhiễu và nâng sáng vùng tối</h2>
+            <p class="muted">Với ảnh chụp, giữ nhiễu giả lập ở 0. Chế độ Tự động chỉ nâng sáng khi cảnh tối.</p>
           </div>
           <div class="header-actions">
             <button class="btn btn-primary" id="btn-run-step2">Chạy Phục hồi ảnh</button>
@@ -174,6 +174,43 @@
           </div>
         </div>
 
+        <div class="controls-bar">
+          <div>
+            <label for="photo-mode">Ảnh thực tế</label>
+            <select id="photo-mode">
+              <option value="auto">Tự động theo độ sáng</option>
+              <option value="denoise">Chỉ khử nhiễu</option>
+              <option value="night">Ban đêm · chủ động nâng sáng</option>
+            </select>
+          </div>
+          <div>
+            <label for="photo-strength">Khử nhiễu ảnh thực tế: <span id="photo-strength-val">55</span></label>
+            <input type="range" id="photo-strength" min="0" max="100" value="55" />
+          </div>
+          <div>
+            <label for="shadow-lift">Nâng sáng vùng tối: <span id="shadow-lift-val">65</span></label>
+            <input type="range" id="shadow-lift" min="0" max="100" value="65" />
+          </div>
+        </div>
+        <div class="controls-bar">
+          <div>
+            <label for="glare-mode">Giảm lóa · Flare7K++</label>
+            <select id="glare-mode" disabled>
+              <option value="off">Tắt</option>
+              <option value="auto">Tự động theo vùng lóa</option>
+              <option value="manual">Thủ công</option>
+            </select>
+          </div>
+          <div>
+            <label for="halo-strength">Giảm quầng sáng: <span id="halo-strength-val">80</span></label>
+            <input type="range" id="halo-strength" min="0" max="100" value="80" disabled />
+          </div>
+          <div>
+            <label for="streak-strength">Giảm vệt sáng: <span id="streak-strength-val">95</span></label>
+            <input type="range" id="streak-strength" min="0" max="100" value="95" disabled />
+          </div>
+        </div>
+        <p class="muted" id="glare-help"></p>
         <div class="controls-bar">
           <div>
             <label for="baseline-method">Phương pháp cổ điển (Baseline)</label>
@@ -193,15 +230,33 @@
           <div>
             <label for="step2-forward-source">Ảnh dùng cho Bước 3</label>
             <select id="step2-forward-source">
-              <option value="deep" selected>DnCNN Deep Learning (Khuyên dùng)</option>
+              <option value="photo">Ảnh thực tế</option>
+              <option value="restormer" disabled>Restormer</option>
+              <option value="deep" selected>DnCNN Deep Learning</option>
               <option value="baseline">Baseline cổ điển</option>
             </select>
           </div>
         </div>
+        <div class="restore-extra">
+          <label><input type="checkbox" id="use-restormer" disabled /> So sánh thêm Restormer</label>
+          <span class="muted" id="restormer-status">Đang kiểm tra trọng số…</span>
+        </div>
+        <p id="restore-stale" class="hidden" role="status">Thông số đã thay đổi. Nhấn “Chạy Phục hồi ảnh” để cập nhật kết quả.</p>
       </div>
 
       <div id="step2-results" class="hidden">
-        <!-- Main 3-way Comparison -->
+        <div class="card card-header">
+          <div>
+            <strong>Ảnh thực tế</strong>
+            <p class="muted" id="photo-info"></p>
+            <p id="glare-result" role="status"></p>
+          </div>
+          <div class="header-actions">
+            <a class="btn btn-success" id="download-photo" download="anh-phuc-hoi.png">Tải ảnh thực tế (PNG)</a>
+            <a class="btn btn-primary hidden" id="download-restormer" download="restormer.png">Tải Restormer</a>
+            <a class="btn hidden" id="download-raw" download="restormer-raw.png">Tải Restormer gốc</a>
+          </div>
+        </div>
         <div class="card">
           <div class="card-header">
             <h3>So sánh toàn cảnh (Nhấn vào ảnh bên trái để dời khung soi chi tiết ROI)</h3>
@@ -209,7 +264,7 @@
           </div>
           <div class="compare-grid-3">
             <figure class="img-card">
-              <figcaption>1. Ảnh đầu vào (Nhiễu / Hỏng)</figcaption>
+              <figcaption>1. Ảnh đầu vào</figcaption>
               <div class="roi-canvas-wrap" id="roi-click-target" title="Click để chọn vùng soi chi tiết">
                 <img id="img-s2-degraded" alt="Ảnh bị hỏng" />
                 <div id="roi-box-overlay" class="roi-box"></div>
@@ -219,20 +274,57 @@
               <figcaption id="cap-s2-baseline">2. Baseline cổ điển (NLM)</figcaption>
               <img id="img-s2-baseline" alt="Kết quả Baseline" />
             </figure>
-            <figure class="img-card img-card-highlight">
-              <figcaption>3. Phương pháp nhóm chọn (DnCNN 20L)</figcaption>
+            <figure class="img-card">
+              <figcaption>3. DnCNN (20 lớp)</figcaption>
               <img id="img-s2-deep" alt="Kết quả DnCNN" />
+            </figure>
+            <figure class="img-card img-card-highlight">
+              <figcaption>4. Ảnh thực tế</figcaption>
+              <img id="img-s2-photo" alt="Kết quả xử lý ảnh thực tế" />
+            </figure>
+            <figure class="img-card hidden" id="restormer-card">
+              <figcaption id="restormer-title">5. Restormer</figcaption>
+              <img id="img-s2-restormer" alt="Kết quả Restormer" />
             </figure>
           </div>
         </div>
 
         <details class="card">
-          <summary>So sánh ảnh đầu vào và DnCNN bằng thanh trượt</summary>
+          <summary>So sánh trước và sau bằng thanh trượt</summary>
+          <div class="controls-bar">
+            <div>
+              <label for="wipe-left">Ảnh bên trái</label>
+              <select id="wipe-left">
+                <option value="degraded">Đầu vào</option>
+                <option value="before_glare" disabled>Trước giảm lóa</option>
+              </select>
+            </div>
+            <div>
+              <label for="wipe-source">Ảnh bên phải</label>
+              <select id="wipe-source">
+                <option value="photo">Ảnh thực tế</option>
+                <option value="restormer" disabled>Restormer</option>
+                <option value="deep">DnCNN</option>
+                <option value="baseline">Baseline cổ điển</option>
+              </select>
+            </div>
+            <div>
+              <label for="wipe-zoom">Vùng xem</label>
+              <select id="wipe-zoom">
+                <option value="0">Toàn ảnh</option>
+                <option value="1">Vùng ROI ×1</option>
+                <option value="2">Vùng ROI ×2</option>
+                <option value="4">Vùng ROI ×4</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow: auto">
           <div class="wipe" id="restore-wipe">
-            <img id="wipe-deep" alt="Sau khi khử nhiễu bằng DnCNN" />
+            <img id="wipe-deep" alt="Ảnh sau xử lý" />
             <img id="wipe-input" alt="Ảnh trước khử nhiễu" />
-            <span>Đầu vào</span><span>DnCNN</span>
+            <span id="wipe-left-label">Đầu vào</span><span id="wipe-label">Ảnh thực tế</span>
             <input type="range" min="0" max="100" value="50" id="wipe-position" aria-label="Ranh giới trước và sau khử nhiễu" />
+          </div>
           </div>
         </details>
         <!-- Synchronized ROI Zoom Crops -->
@@ -247,9 +339,17 @@
               <figcaption>Baseline cổ điển</figcaption>
               <img id="crop-baseline" alt="ROI baseline" />
             </figure>
-            <figure class="crop-card crop-highlight">
-              <figcaption>DnCNN (Nhóm chọn)</figcaption>
+            <figure class="crop-card">
+              <figcaption>DnCNN</figcaption>
               <img id="crop-deep" alt="ROI DnCNN" />
+            </figure>
+            <figure class="crop-card crop-highlight">
+              <figcaption>Ảnh thực tế</figcaption>
+              <img id="crop-photo" alt="ROI ảnh thực tế" />
+            </figure>
+            <figure class="crop-card hidden" id="restormer-crop-card">
+              <figcaption>Restormer</figcaption>
+              <img id="crop-restormer" alt="ROI Restormer" />
             </figure>
             <figure class="crop-card hidden" id="crop-clean-wrap">
               <figcaption>Ảnh gốc sạch (Ground Truth)</figcaption>
@@ -287,6 +387,14 @@
               <figure class="img-card img-card-highlight">
                 <figcaption>Sai khác: DnCNN vs. Sạch (×4)</figcaption>
                 <img id="err-deep" alt="Error map DnCNN" />
+              </figure>
+              <figure class="img-card">
+                <figcaption>Sai khác: Ảnh thực tế vs. Sạch (×4)</figcaption>
+                <img id="err-photo" alt="Sai khác ảnh thực tế" />
+              </figure>
+              <figure class="img-card hidden" id="restormer-error-card">
+                <figcaption>Sai khác: Restormer vs. Sạch (×4)</figcaption>
+                <img id="err-restormer" alt="Sai khác Restormer" />
               </figure>
             </div>
           </div>

@@ -117,7 +117,7 @@ def studio_page(chromium_browser, studio_server: str):
         context.close()
 
 
-def test_new_upload_resets_old_gt_and_noise_and_downloads_panorama(studio_page, tmp_path):
+def test_new_upload_resets_old_gt_and_noise_and_downloads_panorama(studio_page, tmp_path, desk_views):
     page, errors = studio_page
     page.locator('[data-sample-id="cat_single"]').click()
     page.locator("#tab-step-2").click()
@@ -125,8 +125,7 @@ def test_new_upload_resets_old_gt_and_noise_and_downloads_panorama(studio_page, 
     assert page.locator("#synthetic-sigma").input_value() == "5"
     page.locator("#tab-step-1").click()
     page.locator("#input-clean-gt").set_input_files(PROJECT_ROOT / "data/samples/cat_single/clean_gt.png")
-    files = sorted((PROJECT_ROOT / "data/real_photos/desk_3view").glob("bottle_laptop*.png"))
-    page.locator("#input-files").set_input_files(files)
+    page.locator("#input-files").set_input_files(desk_views)
     expect(page.locator("#input-clean-gt")).to_have_value("")
     page.locator("#btn-run-step1").click()
     expect(page.locator("#download-panorama")).to_be_visible(timeout=30000)
@@ -343,3 +342,83 @@ def test_step2_no_gt_shows_clear_real_photo_note(studio_page) -> None:
         page.unroute("**/api/session/*/restore", _strip_gt_note)
 
     assert page_errors == []
+
+
+def test_photo_upload_comparison_and_stale_controls(studio_page):
+    page, errors = studio_page
+    road = PROJECT_ROOT / "data/real_photos/lowlight_1view/red_light_wet_road.png"
+    page.locator("#input-files").set_input_files(road)
+    page.locator("#btn-run-step1").click()
+    page.locator("#btn-goto-step2").click()
+    expect(page.locator("#step2-results")).to_be_visible(timeout=120_000)
+    expect(page.locator("#step2-forward-source")).to_have_value("photo")
+    expect(page.locator("#photo-info")).to_contain_text("65/100")
+    expect(page.locator("#step2-metrics-wrap")).to_be_hidden()
+    has_flare = (PROJECT_ROOT / "models_cache/flare7kpp.pth").exists()
+    if has_flare:
+        expect(page.locator("#glare-mode")).to_have_value("auto")
+        expect(page.locator("#glare-result")).to_contain_text("Đã áp dụng bộ lọc")
+    page.locator("details:has(#restore-wipe) summary").click()
+    if has_flare:
+        expect(page.locator("#wipe-left")).to_have_value("before_glare")
+        page.locator("#wipe-zoom").select_option("2")
+        assert "before_glare_crop" in page.locator("#wipe-input").get_attribute("src")
+        page.locator("#wipe-zoom").select_option("0")
+    right = page.locator("#wipe-deep")
+    assert "step2_photo.png" in right.get_attribute("src")
+    page.locator("#wipe-source").select_option("deep")
+    assert "step2_deep.png" in right.get_attribute("src")
+    page.locator("#wipe-zoom").select_option("4")
+    with page.expect_response("**/roi"):
+        page.locator("#img-s2-degraded").click(position={"x": 15, "y": 25})
+    expect(page.locator("#roi-coords-label")).to_contain_text("x=0,")
+    assert "deep_crop.png" in right.get_attribute("src")
+    with page.expect_download() as download:
+        page.locator("#download-photo").click()
+    assert download.value.path().stat().st_size > 1000
+    page.locator("#photo-mode").select_option("denoise")
+    expect(page.locator("#glare-mode")).to_be_disabled()
+    expect(page.locator("#shadow-lift")).to_be_disabled()
+    expect(page.locator("#restore-stale")).to_be_visible()
+    expect(page.locator("#tab-step-3")).to_be_disabled()
+    expect(page.locator("#step2-results")).to_be_hidden()
+    page.locator("#btn-run-step2").click()
+    expect(page.locator("#photo-info")).to_contain_text("Giữ độ sáng gốc")
+    expect(page.locator("#restore-stale")).to_be_hidden()
+    expect(page.locator("#roi-coords-label")).to_contain_text("x=0,")
+    expect(page.locator("#tab-step-3")).to_be_enabled()
+    assert not errors
+
+
+@pytest.mark.skipif(not (PROJECT_ROOT / "models_cache/real_denoising.pth").exists(),
+                    reason="Optional Restormer checkpoint not installed")
+def test_restormer_from_arbitrary_upload(studio_page, tmp_path):
+    from studio.image_io import load_rgb_image, save_rgb_image
+
+    page, errors = studio_page
+    img = load_rgb_image(PROJECT_ROOT / "data/real_photos/lowlight_1view/red_light_wet_road.png")
+    upload = save_rgb_image(img[-172:-36, 124:335], tmp_path / "arbitrary-upload.png")
+    page.locator("#input-files").set_input_files(upload)
+    page.locator("#btn-run-step1").click()
+    expect(page.locator("#btn-goto-step2")).to_be_visible()
+    page.locator("#tab-step-2").click()
+    page.locator("#use-restormer").check()
+    page.locator("#photo-mode").select_option("denoise")
+    page.locator("#btn-run-step2").click()
+    expect(page.locator("#restormer-card")).to_be_visible(timeout=90_000)
+    expect(page.locator("#wipe-source")).to_have_value("restormer")
+    expect(page.locator("#download-raw")).to_be_hidden()
+    with page.expect_download() as download:
+        page.locator("#download-restormer").click()
+    assert download.value.path().read_bytes() != upload.read_bytes()
+    page.locator("#photo-mode").select_option("night")
+    page.locator("#btn-run-step2").click()
+    expect(page.locator("#download-raw")).to_be_visible()
+    expect(page.locator("#restormer-title")).to_contain_text("nâng sáng")
+    with page.expect_response("**/roi") as roi:
+        page.locator("#img-s2-degraded").click()
+    assert "restormer_crop" in roi.value.json()["crops"]
+    page.locator("#use-restormer").uncheck()
+    expect(page.locator("#restore-stale")).to_be_visible()
+    expect(page.locator("#step2-forward-source option[value=restormer]")).to_be_disabled()
+    assert not errors
